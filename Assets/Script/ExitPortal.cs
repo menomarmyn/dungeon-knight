@@ -40,6 +40,7 @@ public class ExitPortal : MonoBehaviour
             open = true;
             anim.SetBool("Open", true);
             GameAudio.Play(openClip);
+            Juice.Burst(Juice.S.portalOpen, transform.position + Vector3.up); // Неделя 13.
             if (HUD.Instance != null)
                 HUD.Instance.ShowMessage("THE PORTAL IS OPEN!", 2f);
         }
@@ -64,6 +65,7 @@ public class ExitPortal : MonoBehaviour
         // Уровень пройден: сохраняем прогресс (save.json) и грузим следующий уровень.
         used = true;
         GameAudio.Play(enterClip);
+        Juice.Burst(Juice.S.portalOpen, transform.position + Vector3.up); // Уровень пройден.
         other.GetComponent<Player2D>().Freeze();
         GameSession.CompleteLevel();
     }

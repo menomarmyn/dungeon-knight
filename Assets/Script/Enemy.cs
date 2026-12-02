@@ -27,12 +27,14 @@ public class Enemy : MonoBehaviour
     protected Rigidbody2D rb;
     protected bool dead;
     protected int hp;            // Текущее здоровье (в начале = stats.maxHp).
+    protected HitFlash hitFlash; // Белая вспышка (Shader Graph HitFlash).
     private Transform player;
 
     protected virtual void Awake()
     {
         hp = stats.maxHp;
         sr = GetComponentInChildren<SpriteRenderer>();
+        hitFlash = sr.GetComponent<HitFlash>();
         rb = GetComponent<Rigidbody2D>();
         if (alertIcon != null)
             alertIcon.SetActive(false);
@@ -114,7 +116,11 @@ public class Enemy : MonoBehaviour
             return;
         hp -= dmg;
         GameAudio.Play(hitClip, 0.8f);
-        StartCoroutine(Flash());
+        if (hitFlash != null)
+            hitFlash.Flash();               // Неделя 13: белая вспышка через шейдер.
+        else
+            StartCoroutine(Flash());
+        Juice.Burst(Juice.S.hitSparks, transform.position);
         if (hp <= 0)
             Die();
     }
@@ -133,6 +139,10 @@ public class Enemy : MonoBehaviour
         GameScore.Add(stats.scoreValue);
         if (deathFx != null)
             Instantiate(deathFx, transform.position, Quaternion.identity);
+        // Неделя 13: враг побеждён — всплеск частиц, тряска и короткая заморозка (hit stop).
+        Juice.Burst(Juice.S.enemyDeath, transform.position);
+        Juice.Shake(Juice.S.shakeKill);
+        Juice.Stop(Juice.S.hitStopKill);
         GameAudio.Play(dieClip);
         Destroy(gameObject);
     }

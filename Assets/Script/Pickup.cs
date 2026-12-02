@@ -18,6 +18,7 @@ public abstract class Pickup : MonoBehaviour
         GameAudio.Play(clip);
         if (fx != null)
             Instantiate(fx, transform.position, Quaternion.identity);
+        Juice.Burst(Juice.S.pickup, transform.position); // Неделя 13: всплеск частиц.
         Destroy(gameObject);
     }
 

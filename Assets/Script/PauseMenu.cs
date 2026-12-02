@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 public class PauseMenu : MonoBehaviour
 {
     public GameObject pausePanel;
+    public GameObject settingsPanel;   // Громкость во время уровня (шестерёнка в окне паузы).
     public string menuScene = "MainMenu";
     public AudioClip clickClip;
 
@@ -29,6 +30,8 @@ public class PauseMenu : MonoBehaviour
     {
         IsPaused = paused;
         pausePanel.SetActive(paused);
+        if (!paused && settingsPanel != null)
+            settingsPanel.SetActive(false); // Esc во время настроек — закрываем и их.
         Time.timeScale = paused ? 0f : 1f;
         MusicManager.SetPaused(paused); // Snapshot: в паузе музыка тише и глуше.
     }
@@ -44,6 +47,20 @@ public class PauseMenu : MonoBehaviour
     {
         GameAudio.PlayUI(clickClip);
         SetPaused(false);
+    }
+
+    public void OpenSettings()
+    {
+        GameAudio.PlayUI(clickClip);
+        pausePanel.SetActive(false);        // окно паузы не просвечивает под настройками
+        settingsPanel.SetActive(true);
+    }
+
+    public void CloseSettings()
+    {
+        GameAudio.PlayUI(clickClip);
+        settingsPanel.SetActive(false); // VolumeSlider.OnDisable -> save.json.
+        pausePanel.SetActive(true);         // назад в меню паузы
     }
 
     public void Restart()

@@ -44,7 +44,7 @@ public class Boss : Enemy
         // Вступление: рык и небольшая пауза, чтобы игрок осмотрелся.
         yield return new WaitForSeconds(S.introDelay);
         GameAudio.Play(roarClip);
-        CameraShake.Shake(0.5f, 0.25f);
+        Juice.Shake(Juice.S.shakeBossRoar);
         yield return new WaitForSeconds(S.introDelay);
         StartCoroutine(Brain());
     }
@@ -143,6 +143,7 @@ public class Boss : Enemy
     public override void TakeHit(int dmg)
     {
         base.TakeHit(dmg);
+        Juice.Shake(Juice.S.shakeBossHit); // Каждое попадание по боссу — лёгкая тряска (без hit stop: стреляем часто).
         if (HUD.Instance != null)
             HUD.Instance.ShowBoss(Mathf.Max(hp, 0), maxHp);
     }
@@ -152,6 +153,7 @@ public class Boss : Enemy
     {
         dead = true;
         GameScore.Add(stats.scoreValue);
+        Juice.Stop(Juice.S.hitStopKill);
         StopAllCoroutines();
         StartCoroutine(DeathSequence());
     }
@@ -163,12 +165,13 @@ public class Boss : Enemy
             Destroy(p.gameObject);
 
         GameAudio.Play(roarClip);
-        CameraShake.Shake(1.2f, 0.3f);
+        Juice.Shake(Juice.S.shakeBossDeath);
         Vector3 startScale = transform.localScale;
         for (int i = 0; i < 10; i++)
         {
             if (deathFx != null)
                 Instantiate(deathFx, transform.position + (Vector3)Random.insideUnitCircle * 1.5f, Quaternion.identity);
+            Juice.Burst(Juice.S.enemyDeath, transform.position + (Vector3)Random.insideUnitCircle * 1.5f);
             sr.color = i % 2 == 0 ? Color.white : new Color(1f, 0.4f, 0.4f);
             transform.localScale = startScale * (1f - i * 0.08f);
             GameAudio.Play(dieClip, 0.6f);

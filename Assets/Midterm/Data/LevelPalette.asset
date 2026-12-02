@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96a57419470068e4f9dcf30a243f48c3, type: 3}
   m_Name: LevelPalette
   m_EditorClassIdentifier: Assembly-CSharp::LevelPalette
-  player: {fileID: 8419517315220520781, guid: dee576afeba54044b93f65725df6dd61, type: 3}
-  crystal: {fileID: 1751279844782948850, guid: bba8876e1aca67844bf217786ad460b6, type: 3}
-  heart: {fileID: 7749655765330140988, guid: c1a16193a3f3228478929816286b0987, type: 3}
-  torch: {fileID: 1020614622999206982, guid: 03ea4e6abc964e2448513408545abc55, type: 3}
-  portal: {fileID: 8526085773784406847, guid: 82973342c6b213a4ba7b3eb0e39694f0, type: 3}
-  slime: {fileID: 4513405150523722773, guid: 6aa986ec1b6e56d488b510b988e32ffb, type: 3}
-  bat: {fileID: 4898550313324273435, guid: 852d349431cc63741b91b03c722eacae, type: 3}
-  goblin: {fileID: 5753614589758223519, guid: 8591c89ba0cb5914c831a1e5b812c3d9, type: 3}
-  boss: {fileID: 8175508760454086746, guid: f5aa8c2db0c2e6645b4e189e99a2445d, type: 3}
-  spikes: {fileID: 96615501620788906, guid: bb99c96152cc0b04ba7fc24992e6e3e1, type: 3}
-  platform: {fileID: 1228727589399986680, guid: 29f5314f3d5f2b347aa71acc83f38ff3, type: 3}
-  rock: {fileID: 1011691128894198045, guid: 47f0b07b5a997f043be24a4b65cf9596, type: 3}
+  player: {fileID: 2387007987399079522, guid: dee576afeba54044b93f65725df6dd61, type: 3}
+  crystal: {fileID: 6563589624719639110, guid: bba8876e1aca67844bf217786ad460b6, type: 3}
+  heart: {fileID: 8273757273731026957, guid: c1a16193a3f3228478929816286b0987, type: 3}
+  torch: {fileID: 4795194932044116681, guid: 03ea4e6abc964e2448513408545abc55, type: 3}
+  portal: {fileID: 6662950390263306838, guid: 82973342c6b213a4ba7b3eb0e39694f0, type: 3}
+  slime: {fileID: 7446380101893694967, guid: 6aa986ec1b6e56d488b510b988e32ffb, type: 3}
+  bat: {fileID: 3779464991882723034, guid: 852d349431cc63741b91b03c722eacae, type: 3}
+  goblin: {fileID: 5546837760010375797, guid: 8591c89ba0cb5914c831a1e5b812c3d9, type: 3}
+  boss: {fileID: 1480843616548843848, guid: f5aa8c2db0c2e6645b4e189e99a2445d, type: 3}
+  spikes: {fileID: 2022681071729546285, guid: bb99c96152cc0b04ba7fc24992e6e3e1, type: 3}
+  platform: {fileID: 988136948664920626, guid: 29f5314f3d5f2b347aa71acc83f38ff3, type: 3}
+  rock: {fileID: 5333542023094446103, guid: 47f0b07b5a997f043be24a4b65cf9596, type: 3}
   topTiles:
   - {fileID: 11400000, guid: c714f9e8a31d5d74eb031384f6eef7f0, type: 2}
   - {fileID: 11400000, guid: 49bdef1d72b16ee4c8c31b7ecd769052, type: 2}

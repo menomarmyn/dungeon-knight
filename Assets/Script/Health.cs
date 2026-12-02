@@ -46,7 +46,10 @@ public class Health : MonoBehaviour
         Debug.Log("Damage " + dmg + " from " + from + ", HP: " + Hp);
         ShowHp();
         GameAudio.Play(hurtClip);
-        CameraShake.Shake(0.15f, 0.15f);
+        // Неделя 13: героя ранили — красные искры, тряска и короткая заморозка.
+        Juice.Burst(Juice.S.playerHurt, transform.position + Vector3.up * 0.6f);
+        Juice.Shake(Juice.S.shakeHurt);
+        Juice.Stop(Juice.S.hitStopHurt);
 
         if (Hp <= 0)
         {

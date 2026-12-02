@@ -28,6 +28,7 @@ public class Player2D : MonoBehaviour
     private float lastJumpPress = -10f;
     private float knockbackUntil;
     private MovingPlatform platform;     // Платформа под ногами (если есть).
+    private float lastVelY;              // Скорость по Y в прошлом шаге физики — для пыли при приземлении.
 
     public bool FacingLeft => sr.flipX;
 
@@ -119,7 +120,13 @@ public class Player2D : MonoBehaviour
 
     void FixedUpdate()
     {
+        bool wasOnGround = onGround;
         CheckGround();
+
+        // Неделя 13: приземлился после быстрого падения — облачко пыли у ног.
+        if (!wasOnGround && onGround && lastVelY < -Juice.S.landMinFallSpeed)
+            Juice.Burst(Juice.S.landDust, new Vector3(col.bounds.center.x, col.bounds.min.y, 0f));
+        lastVelY = rb.linearVelocity.y;
 
         if (Time.time < knockbackUntil)
             return; // Во время отбрасывания не управляем скоростью.

@@ -5,6 +5,8 @@
 //  Build Settings, ориентация Landscape и Unity Remote (iOS).
 //  Неделя 11: баланс и уровни — в ассетах Assets/Midterm/Data (ScriptableObject). Сборщик создаёт их
 //  ТОЛЬКО если их ещё нет и потом никогда не перезаписывает: правь числа в Inspector.
+//  Неделя 13 (Juice): 6 префабов частиц, материал HitFlash из Shader Graph, Global Volume
+//  (Bloom, Color Adjustments, Vignette), FPS в HUD и кнопка FX ON/OFF в меню паузы. Сила эффектов — Resources/Juice.asset.
 //  Игровая логика лежит в Assets/Script — этот файл только расставляет объекты.
 // ============================================================================
 using System;
@@ -76,6 +78,11 @@ public static class MidtermBuilder
     static LevelData[] dLevels;
     static LevelPalette dPalette;
 
+    // Неделя 13: сочность
+    static JuiceSettings dJuice;
+    static Material flashMat;                       // null, пока нет Assets/Midterm/Shaders/HitFlash.shadergraph
+    static UnityEngine.Rendering.VolumeProfile postFx;
+
     // ------------------------------------------------------------------ MENU
     [MenuItem("Midterm/Build Everything", priority = 0)]
     public static void BuildEverything()
@@ -91,6 +98,7 @@ public static class MidtermBuilder
             Step("Tiles", 0.3f); MakeTiles();
             Step("Animations", 0.4f); MakeAnimations();
             Step("Data assets", 0.5f); EnsureData();
+            Step("Juice (particles, post-processing)", 0.52f); MakeJuice();
             Step("Prefabs", 0.55f); MakePrefabs();
             Step("Level palette", 0.65f); FillPalette();
             Step("Scenes", 0.7f); BuildAllScenes();
@@ -575,13 +583,13 @@ public static class MidtermBuilder
         g = Go("Slime"); g.tag = "Enemy"; AddSR(g, Frames("Enemies/Slime_Walk")[0], 5); AddAnim(g, Ctrls["Slime"]); AddRB(g, RigidbodyType2D.Kinematic);
         bc = g.AddComponent<BoxCollider2D>(); bc.isTrigger = true; bc.size = new Vector2(0.9f, 0.65f); bc.offset = new Vector2(0, -0.1f);
         var sl = g.AddComponent<SlimeEnemy>(); sl.stats = dSlime; sl.deathFx = pPoof; sl.hitClip = Sfx("sfx_hit"); sl.dieClip = Sfx("sfx_enemy_die");
-        sl.eyeOffset = new Vector2(0, 0.1f); SetupEnemyAI(sl, g, 0.85f);
+        sl.eyeOffset = new Vector2(0, 0.1f); SetupEnemyAI(sl, g, 0.85f); AddFlash(g);
         pSlime = SavePrefab(g, "Slime");
 
         g = Go("Bat"); g.tag = "Enemy"; AddSR(g, Frames("Enemies/Bat_Fly")[0], 5); AddAnim(g, Ctrls["Bat"]); AddRB(g, RigidbodyType2D.Kinematic);
         bc = g.AddComponent<BoxCollider2D>(); bc.isTrigger = true; bc.size = new Vector2(0.8f, 0.5f);
         var bt = g.AddComponent<BatEnemy>(); bt.stats = dBat; bt.deathFx = pPoof; bt.hitClip = Sfx("sfx_hit"); bt.dieClip = Sfx("sfx_enemy_die");
-        bt.eyeOffset = Vector2.zero; SetupEnemyAI(bt, g, 0.8f);
+        bt.eyeOffset = Vector2.zero; SetupEnemyAI(bt, g, 0.8f); AddFlash(g);
         pBat = SavePrefab(g, "Bat");
 
         // --- стрела лучника (наследник Projectile)
@@ -598,7 +606,7 @@ public static class MidtermBuilder
         gob.arrowPrefab = pArrow.GetComponent<EnemyProjectile>(); gob.shootClip = Sfx("sfx_shoot");
         var line = Go("AimLine", g.transform); var lsr = AddSR(line, Spr("FX/WhitePixel"), 8, new Color(1f, 0.15f, 0.2f, 0.8f));
         gob.aimLine = lsr; gob.pixelUnits = 0.25f;
-        SetupEnemyAI(gob, g, 1.05f);
+        SetupEnemyAI(gob, g, 1.05f); AddFlash(g);
         pGoblin = SavePrefab(g, "GoblinArcher");
 
         g = Go("SlimeKing"); g.tag = "Enemy"; AddSR(g, Frames("Boss/Boss_Idle")[0], 6); AddAnim(g, cBossCtrl); AddRB(g, RigidbodyType2D.Kinematic);
@@ -608,6 +616,7 @@ public static class MidtermBuilder
         boss.orbPrefab = pOrb.GetComponent<EnemyProjectile>(); boss.fireballPrefab = pFireball.GetComponent<EnemyProjectile>();
         boss.warningPrefab = pWarning; boss.shotClip = Sfx("sfx_boss_shot"); boss.warningClip = Sfx("sfx_warning"); boss.roarClip = Sfx("sfx_boss_roar");
         boss.windUpClip = Sfx("sfx_windup_boss");
+        AddFlash(g);
         pBoss = SavePrefab(g, "SlimeKing");
 
         // --- окружение
@@ -817,6 +826,10 @@ public static class MidtermBuilder
         OnScreenBtn("FireButton", safe, Spr("UI/UI_BtnFire"), new Vector2(-50, 50), 230, "<Gamepad>/buttonWest");
         OnScreenBtn("JumpButton", safe, Spr("UI/UI_BtnJump"), new Vector2(-310, 130), 200, "<Gamepad>/buttonSouth");
 
+        // Неделя 13: счётчик FPS — слева, под кристаллами (широкая рамка, чтобы «145 FPS» не переносилось).
+        var fps = g.AddComponent<FpsCounter>();
+        fps.label = Txt("FPS", safe, "60 FPS", 32, new Color(0.6f, 1f, 0.5f), new Vector2(0, 1), new Vector2(220, -290), new Vector2(360, 50), TextAlignmentOptions.Left, false);
+
         // Панель паузы: затемнение на весь экран (stretch), окно с кнопками — внутри своей SafeArea.
         var panel = Img("PausePanel", g.transform, Spr("FX/WhitePixel"), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
         Stretch(panel.rectTransform);
@@ -824,16 +837,42 @@ public static class MidtermBuilder
         var psafe = UI("SafeArea", panel.transform, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         Stretch(psafe);
         psafe.gameObject.AddComponent<SafeArea>();
-        var win = Img("Window", psafe, Spr("UI/UI_Panel"), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800, 760), true);
+        var win = Img("Window", psafe, Spr("UI/UI_Panel"), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900, 900), true); // шире: справа от заголовка — шестерёнка
         Txt("Title", win.transform, "PAUSED", 84, new Color32(254, 174, 52, 255), new Vector2(0.5f, 1), new Vector2(0, -105), new Vector2(760, 110));
-        var resume = MakeButton("ResumeButton", win.transform, "RESUME", Spr("UI/UI_Button"), new Vector2(0, 90), new Vector2(580, 130));
+        var resume = MakeButton("ResumeButton", win.transform, "RESUME", Spr("UI/UI_Button"), new Vector2(0, 150), new Vector2(580, 130));
         UnityEventTools.AddPersistentListener(resume.onClick, pauseMenu.Resume);
-        var restart = MakeButton("RestartButton", win.transform, "RESTART", Spr("UI/UI_ButtonGrey"), new Vector2(0, -70), new Vector2(580, 130));
+        var restart = MakeButton("RestartButton", win.transform, "RESTART", Spr("UI/UI_ButtonGrey"), new Vector2(0, 0), new Vector2(580, 130));
         UnityEventTools.AddPersistentListener(restart.onClick, pauseMenu.Restart);
-        var menuB = MakeButton("MenuButton", win.transform, "MENU", Spr("UI/UI_ButtonGrey"), new Vector2(0, -230), new Vector2(580, 130));
+        // Неделя 13: эффекты ON/OFF — для видео «до / после»: пауза -> FX OFF -> продолжить тот же момент.
+        var fxB = MakeButton("EffectsButton", win.transform, "FX: ON", Spr("UI/UI_ButtonGrey"), new Vector2(0, -150), new Vector2(580, 130));
+        var fxSwitch = fxB.gameObject.AddComponent<JuiceSwitch>();
+        UnityEventTools.AddPersistentListener(fxB.onClick, fxSwitch.Toggle);
+        var menuB = MakeButton("MenuButton", win.transform, "MENU", Spr("UI/UI_ButtonGrey"), new Vector2(0, -300), new Vector2(580, 130));
         UnityEventTools.AddPersistentListener(menuB.onClick, pauseMenu.ToMenu);
         pauseMenu.pausePanel = panel.gameObject;
         panel.gameObject.SetActive(false);
+
+        // Шестерёнка справа от «PAUSED» -> громкость Music / SFX прямо во время уровня.
+        var gear = Img("SettingsButton", win.transform, Spr("UI/UI_BtnSettings"), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-30, -45), new Vector2(120, 120));
+        var gearBtn = gear.gameObject.AddComponent<Button>();
+        var gnav = gearBtn.navigation; gnav.mode = Navigation.Mode.None; gearBtn.navigation = gnav;
+        UnityEventTools.AddPersistentListener(gearBtn.onClick, pauseMenu.OpenSettings);
+        gear.gameObject.AddComponent<PressFeedback>();
+
+        var sPanel = Img("SettingsPanel", g.transform, Spr("FX/WhitePixel"), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+        Stretch(sPanel.rectTransform);
+        sPanel.color = new Color(0.05f, 0.04f, 0.09f, 0.6f);
+        var ssafe = UI("SafeArea", sPanel.transform, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        Stretch(ssafe);
+        ssafe.gameObject.AddComponent<SafeArea>();
+        var swin = Img("Window", ssafe, Spr("UI/UI_Panel"), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100, 700), true);
+        Txt("Title", swin.transform, "SETTINGS", 84, new Color32(254, 174, 52, 255), new Vector2(0.5f, 1), new Vector2(0, -105), new Vector2(1000, 110));
+        MakeVolumeSlider(swin.transform, "MUSIC", AudioPrefs.Music, new Vector2(0, 90));
+        MakeVolumeSlider(swin.transform, "SFX", AudioPrefs.Sfx, new Vector2(0, -70));
+        var sBack = MakeButton("BackButton", swin.transform, "BACK", Spr("UI/UI_Button"), new Vector2(0, -230), new Vector2(520, 110));
+        UnityEventTools.AddPersistentListener(sBack.onClick, pauseMenu.CloseSettings);
+        pauseMenu.settingsPanel = sPanel.gameObject;
+        sPanel.gameObject.SetActive(false);
 
         return SavePrefab(g, "HUD");
     }
@@ -888,6 +927,9 @@ public static class MidtermBuilder
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = bgColor;
         g.transform.position = new Vector3(pos.x, pos.y, -10f);
+        // Неделя 13: без этой галочки камера URP не рисует Volume (Bloom, Vignette...).
+        UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
+        MakePostFxVolume();
         return cam;
     }
 
@@ -1307,6 +1349,175 @@ public static class MidtermBuilder
     // ------------------------------------------------------------------ DATA ASSETS (неделя 11)
     // Создаёт ассет, только если его ещё нет. Значения ниже — стартовые (их перенесли из старых скриптов);
     // дальше баланс правится в Inspector, и повторная сборка их НЕ перезаписывает.
+    // ------------------------------------------------------------------ JUICE (неделя 13)
+    static void MakeJuice()
+    {
+        Folder(Gen + "/Materials");
+        Folder(Gen + "/Prefabs");
+        // Числа — только при первой сборке (дальше правь Juice.asset в Inspector).
+        dJuice = EnsureAsset<JuiceSettings>(Root + "/Resources/Juice.asset", j =>
+        {
+            j.flashHold = 0.08f; j.flashFade = 0.06f;
+            j.hitStopKill = 0.05f; j.hitStopHurt = 0.06f;
+            j.shakeKill = new Vector2(0.12f, 0.08f); j.shakeHurt = new Vector2(0.15f, 0.15f);
+            j.shakeBossHit = new Vector2(0.06f, 0.04f); j.shakeBossRoar = new Vector2(0.5f, 0.25f); j.shakeBossDeath = new Vector2(1.2f, 0.3f);
+            j.landMinFallSpeed = 7f;
+        });
+
+        var add = ParticleMat("FX_Additive", Spr("Background/Glow").texture, true);   // светящиеся искры
+        var alpha = ParticleMat("FX_Alpha", Spr("FX/WhitePixel").texture, false);    // «пиксельные» кусочки
+
+        // Ссылки на префабы перезаписываем каждый раз: это не баланс.
+        dJuice.hitSparks = FxPrefab("FX_HitSparks", add, 10, 0.25f, 7f, 0.35f, new Color(1f, 0.95f, 0.6f), new Color(1f, 0.6f, 0.2f), 0f, false, 0.1f);
+        dJuice.enemyDeath = FxPrefab("FX_EnemyDeath", alpha, 22, 0.6f, 6f, 0.22f, new Color(0.45f, 0.85f, 0.35f), new Color(0.95f, 0.95f, 0.85f), 1.5f, false, 0.3f);
+        dJuice.pickup = FxPrefab("FX_Pickup", add, 14, 0.45f, 4f, 0.4f, new Color(0.4f, 1f, 1f), Color.white, -0.3f, false, 0.2f);
+        dJuice.landDust = FxPrefab("FX_LandDust", alpha, 8, 0.35f, 2.5f, 0.2f, new Color(0.75f, 0.7f, 0.65f, 0.8f), new Color(0.55f, 0.5f, 0.5f, 0.6f), 0.4f, true, 0.35f);
+        dJuice.playerHurt = FxPrefab("FX_PlayerHurt", alpha, 14, 0.4f, 5f, 0.18f, new Color(1f, 0.25f, 0.3f), new Color(1f, 0.6f, 0.6f), 1.2f, false, 0.2f);
+        dJuice.portalOpen = FxPrefab("FX_PortalOpen", add, 30, 0.9f, 3f, 0.45f, new Color(0.7f, 0.45f, 1f), new Color(1f, 0.6f, 0.9f), -0.4f, true, 0.6f);
+        EditorUtility.SetDirty(dJuice);
+
+        // Материал из Shader Graph (Assets/Midterm/Shaders/HitFlash.shadergraph), если граф уже создан.
+        flashMat = null;
+        var shader = AssetDatabase.LoadAssetAtPath<Shader>(Root + "/Shaders/HitFlash.shadergraph");
+        if (shader != null)
+        {
+            string mp = Gen + "/Materials/HitFlash.mat";
+            flashMat = AssetDatabase.LoadAssetAtPath<Material>(mp);
+            if (flashMat == null)
+            {
+                flashMat = new Material(shader);
+                AssetDatabase.CreateAsset(flashMat, mp);
+            }
+            flashMat.shader = shader;
+            flashMat.SetFloat("_FlashAmount", 0f);
+            EditorUtility.SetDirty(flashMat);
+        }
+        else
+            Debug.LogWarning("MIDTERM: нет Assets/Midterm/Shaders/HitFlash.shadergraph — враги мигают красным (запасной вариант).");
+
+        // Post-processing: профиль создаётся один раз, дальше настраивай его в Inspector.
+        string vp = DataDir + "/PostFX.asset";
+        postFx = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(vp);
+        if (postFx == null)
+        {
+            postFx = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+            AssetDatabase.CreateAsset(postFx, vp);
+            var bloom = postFx.Add<UnityEngine.Rendering.Universal.Bloom>(true);
+            bloom.threshold.value = 0.9f; bloom.intensity.value = 0.6f; bloom.scatter.value = 0.6f;
+            var color = postFx.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
+            color.contrast.value = 15f; color.saturation.value = 10f; color.colorFilter.value = new Color(1f, 0.96f, 0.9f); // тёплый подземный свет
+            color.postExposure.overrideState = false; color.hueShift.overrideState = false;
+            var vig = postFx.Add<UnityEngine.Rendering.Universal.Vignette>(true);
+            vig.intensity.value = 0.25f; vig.smoothness.value = 0.4f;
+            vig.center.overrideState = false; vig.rounded.overrideState = false; vig.color.overrideState = false;
+            foreach (var c in postFx.components)
+                AssetDatabase.AddObjectToAsset(c, postFx);
+            EditorUtility.SetDirty(postFx);
+        }
+    }
+
+    // Один Global Volume на сцену (вызывается из MakeCamera). JuiceVolume выключает его кнопкой FX OFF.
+    static void MakePostFxVolume()
+    {
+        var g = Go("PostFX Volume");
+        var vol = g.AddComponent<UnityEngine.Rendering.Volume>();
+        vol.isGlobal = true;
+        vol.sharedProfile = postFx;
+        g.AddComponent<JuiceVolume>();
+    }
+
+    // HitFlash на враге + материал из Shader Graph.
+    static void AddFlash(GameObject g)
+    {
+        var sr = g.GetComponent<SpriteRenderer>();
+        if (flashMat != null) sr.sharedMaterial = flashMat;
+        g.AddComponent<HitFlash>();
+    }
+
+    // URP Particles/Unlit: прозрачный, additive (свечение) или alpha (обычный).
+    static Material ParticleMat(string name, Texture tex, bool additive)
+    {
+        string path = Gen + "/Materials/" + name + ".mat";
+        var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(shader);
+            AssetDatabase.CreateAsset(m, path);
+        }
+        m.shader = shader;
+        m.SetTexture("_BaseMap", tex);
+        m.SetColor("_BaseColor", Color.white);
+        m.SetFloat("_Surface", 1f);                  // Transparent
+        m.SetFloat("_Blend", additive ? 2f : 0f);    // 2 = Additive, 0 = Alpha
+        m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
+        m.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+        m.SetFloat("_DstBlendAlpha", (float)(additive ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
+        m.SetFloat("_ZWrite", 0f);
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // Префаб «вспышки» частиц: один Burst, без цикла, сам удаляется (Stop Action = Destroy).
+    static ParticleSystem FxPrefab(string name, Material mat, int count, float life, float speed, float size,
+        Color c1, Color c2, float gravity, bool upward, float radius)
+    {
+        var g = Go(name);
+        var ps = g.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+        var main = ps.main;
+        main.duration = 0.5f;
+        main.loop = false;
+        main.playOnAwake = true;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.6f, life);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.4f, speed);
+        main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size);
+        main.startColor = new ParticleSystem.MinMaxGradient(c1, c2);
+        main.gravityModifier = gravity;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 50;                      // мало частиц — телефон не проседает
+        main.stopAction = ParticleSystemStopAction.Destroy;
+
+        var em = ps.emission;
+        em.rateOverTime = 0f;
+        em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
+
+        var shape = ps.shape;
+        shape.enabled = true;
+        shape.radius = radius;
+        if (upward)
+        {
+            shape.shapeType = ParticleSystemShapeType.Hemisphere;
+            shape.rotation = new Vector3(-90f, 0f, 0f); // полусфера смотрит вверх (+Y)
+        }
+        else
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+
+        var col = ps.colorOverLifetime;
+        col.enabled = true;
+        var grad = new Gradient();
+        grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                     new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        col.color = new ParticleSystem.MinMaxGradient(grad);
+
+        var sol = ps.sizeOverLifetime;
+        sol.enabled = true;
+        sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.2f));
+
+        var r = g.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Billboard;
+        r.sharedMaterial = mat;
+        r.sortingOrder = 15;                         // поверх героя (10) и врагов (5), под UI
+
+        return SavePrefab(g, name).GetComponent<ParticleSystem>();
+    }
+
     static T EnsureAsset<T>(string path, Action<T> defaults) where T : ScriptableObject
     {
         var a = AssetDatabase.LoadAssetAtPath<T>(path);
