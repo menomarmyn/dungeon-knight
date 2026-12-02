@@ -114,4 +114,21 @@ Playtested a full run on the phone: no audio dropouts, no pops/clicks at crossfa
 Updated DECISIONS.md (week 12) with my own notes on the loudness/pitch decisions and the pool-size fix, and added a short note in the sound script map where the map didn't match the final clip assignment.
 Cleaned up: removed unused audio clips from the project, checked that no missing-reference warnings appear in the console on a fresh scene load.
 
+======================================================================
+WEEK 13 · JUICE PASS
+======================================================================
+See DECISIONS.md (week 13) for the decision log.
+AI produced: Juice.cs (Burst / Shake / Stop, FX ON/OFF), JuiceSettings.cs + Juice.asset defaults, HitStop.cs,
+HitFlash.cs (MaterialPropertyBlock), FpsCounter.cs, JuiceSwitch.cs, JuiceVolume.cs, juice calls in Enemy, Boss,
+Health, Pickup, ExitPortal and Player2D (landing dust), the settings window in the pause menu (PauseMenu +
+gear icon), builder changes (6 particle prefabs and URP particle materials, HitFlash material, PostFX Volume
+profile and a Global Volume in every scene, camera post-processing, FPS label, FX button), the juice script map
+and the video script. Step-by-step instructions for the Shader Graph.
+WHAT I DID MYSELF
+  - Built the HitFlash Shader Graph in the Shader Graph editor (properties _MainTex and _FlashAmount, Sample
+    Texture 2D, Color, Lerp) and fixed my first wiring (Vertex Color in B -> white Color).
+  - Ran Midterm -> Build Everything, played the levels with FX ON and OFF and checked every effect.
+  - Asked for the UI changes after playtesting: FPS label lower (it covered the crystal counter), a gear in the
+    pause menu for the volume settings.
+  
 

@@ -27,3 +27,12 @@ Decision log: what I asked the AI agent (Claude), what it got wrong, what I chan
 2026-11-25  Three scenes Level1/2/3 were replaced by one scene Game + LevelLoader that builds any LevelData at runtime (map, crystals to open the portal, time limit, music). Old text maps were imported into Level_01/02/03.asset once.
 2026-11-25  Save: JsonUtility to save.json in persistentDataPath (no BinaryFormatter). Unlocked levels are a List<int>, because JsonUtility skips Dictionary. Broken or missing file -> try/catch -> new SaveData() defaults; the broken file is copied to save.json.broken. Writing goes through a .tmp file so a half-written save cannot replace a good one.
 2026-11-25  Volume moved from PlayerPrefs into save.json (assignment 12 asks for "last week's save system"). Saves happen after a level, when Settings closes, and in OnApplicationPause(true) on the MusicManager, which lives in every scene.
+
+## Week 13 — Juice pass (particles, hit flash, post-processing, hit stop)
+
+2026-11-25  Asked the agent for a juice layer with one entry point: Juice.Burst / Juice.Shake / Juice.Stop, all strengths and the 6 particle prefabs in one asset (Resources/Juice.asset), so tuning happens in the Inspector, not in code. Juice.On switches everything off at once for the before/after video.
+2026-11-25  Hit stop only on enemy death (0.05 s) and player hurt (0.06 s), not on every boss hit: I shoot the boss very often, and freezing on every bullet would feel laggy. The boss gets a small shake per hit instead. Hit stop waits with WaitForSecondsRealtime and always restores timeScale (to 0 if the pause opened during the freeze).
+2026-11-25  Made the HitFlash Shader Graph myself (Sprite Unlit: Lerp(texture, white, _FlashAmount)). My first version had a Vertex Color node in B instead of a white Color node — replaced it, otherwise the flash would be red during the enemy wind-up tint. HitFlash.cs uses a MaterialPropertyBlock, so no new material is created per hit.
+2026-11-25  Readability: particles max 50 per burst and short (0.25–0.9 s), Bloom threshold 0.9 so only bright sparks glow, Vignette only 0.25 so the HUD corners stay readable. Playtest in Play mode: FPS counter showed 61–165 FPS with FX ON.
+2026-11-25  UI changes after my playtest: the FPS label covered the crystal counter -> moved lower; the FX ON/OFF button at the bottom of the HUD was in the way and its shadow text did not update -> moved into the pause menu ("FX: ON / OFF"). Asked for a gear button next to PAUSED that opens Music / SFX volume during a level.
+
