@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e4f7eddd7cd9c6e47902021b59c2a0d2, type: 3}
-  m_Name: Level_03
+  m_Name: Level_Boss
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   title: SLIME KING
   requiredCrystals: 0
