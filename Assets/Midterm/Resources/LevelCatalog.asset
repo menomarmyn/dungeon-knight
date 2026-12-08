@@ -15,5 +15,6 @@ MonoBehaviour:
   levels:
   - {fileID: 11400000, guid: 1d87be5a1f4cb2b44a7ba878c887ad73, type: 2}
   - {fileID: 11400000, guid: d800d941d2915314680e54b1d23f79b5, type: 2}
+  - {fileID: 11400000, guid: 2dd65b8dd6304051bd68342e8e2c888a, type: 2}
   - {fileID: 11400000, guid: 9ad6b8c2ede0830488d3cdcfd21d6402, type: 2}
   palette: {fileID: 11400000, guid: 3a0c8ae30faf7c344add77f73e5e8881, type: 2}
