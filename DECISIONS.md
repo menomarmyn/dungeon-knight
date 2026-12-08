@@ -36,3 +36,16 @@ Decision log: what I asked the AI agent (Claude), what it got wrong, what I chan
 2026-11-25  Readability: particles max 50 per burst and short (0.25–0.9 s), Bloom threshold 0.9 so only bright sparks glow, Vignette only 0.25 so the HUD corners stay readable. Playtest in Play mode: FPS counter showed 61–165 FPS with FX ON.
 2026-11-25  UI changes after my playtest: the FPS label covered the crystal counter -> moved lower; the FX ON/OFF button at the bottom of the HUD was in the way and its shadow text did not update -> moved into the pause menu ("FX: ON / OFF"). Asked for a gear button next to PAUSED that opens Music / SFX volume during a level.
 
+## Final project — Chivaiba Studio (Weeks 14–15)
+
+Team: Kazhmukan Tamerlan (captain), Abris Dias, Seilbekov Omar, Sabina Mustafina.
+Each member writes 3–5 lines in their own section: what you asked the AI, what it got wrong, what you changed and why.
+Date format: YYYY-MM-DD.
+
+### Kazhmukan Tamerlan — Enemies + AI (Skeleton Shieldbearer, boss phase transition, slime summon)
+
+### Abris Dias — Levels + balance (Level_03, Level_04, balance table, playtest)
+
+### Seilbekov Omar — Sound + UI + languages (kk / ru / en, language setting, level select from catalog)
+
+### Sabina Mustafina — Player + controls (dash, wall slide and wall jump, camera look-ahead)
