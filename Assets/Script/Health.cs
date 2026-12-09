@@ -102,10 +102,28 @@ public class Health : MonoBehaviour
         sr.enabled = false;
         GameAudio.Play(loseClip, 1f, false);
         SaveSystem.ReportScore(GameScore.Score); // Рекорд считается и для неудачной попытки.
-        GameScore.ResetToLevelStart(); // Очки за неудачную попытку не сохраняются.
         yield return new WaitForSeconds(0.8f);
-        // Загружаем текущую сцену заново.
+        // Неделя 14–15: экран смерти с выбором «+1 LIFE (AD)» или «RETRY».
+        if (DeathScreen.Instance != null)
+        {
+            DeathScreen.Instance.Show(this);
+            yield break;
+        }
+        GameScore.ResetToLevelStart(); // Очки за неудачную попытку не сохраняются.
         SceneFader.Load(SceneManager.GetActiveScene().name);
+    }
+
+    // Вызывается только из награды rewarded-рекламы: полное здоровье, короткая защита, управление назад.
+    public void Revive()
+    {
+        dead = false;
+        Hp = MaxHp;
+        ShowHp();
+        sr.enabled = true;
+        if (player != null)
+            player.Unfreeze();
+        GameAudio.Play(healClip);
+        StartCoroutine(Invincibility());
     }
 
     void ShowHp()
