@@ -40,12 +40,24 @@ public class HUD : MonoBehaviour
         GameScore.MarkLevelStart();
         SetScore(GameScore.Score);
         StartCoroutine(ShowTitle());
+        Loc.Changed += OnLanguage;
+    }
+
+    void OnDestroy()
+    {
+        Loc.Changed -= OnLanguage;
+    }
+
+    // Язык сменили в паузе — счёт переписываем сразу.
+    void OnLanguage()
+    {
+        SetScore(GameScore.Score);
     }
 
     public void SetScore(int score)
     {
         if (scoreText != null)
-            scoreText.text = "SCORE " + score;
+            scoreText.text = Loc.F("SCORE {0}", score);
     }
 
     public void SetHearts(int hp, int maxHp)
@@ -62,7 +74,7 @@ public class HUD : MonoBehaviour
     {
         if (timerText == null)
             return;
-        timerText.text = text.Length > 0 ? "TIME " + text : "";
+        timerText.text = text.Length > 0 ? Loc.F("TIME {0}", text) : "";
         timerText.color = hurry ? new Color(1f, 0.45f, 0.45f) : Color.white;
     }
 
@@ -102,7 +114,7 @@ public class HUD : MonoBehaviour
     {
         if (titleText == null)
             yield break;
-        titleText.text = levelTitle;
+        titleText.text = Loc.T(levelTitle);
         Color c = titleText.color;
         yield return new WaitForSeconds(1.8f);
         for (float t = 1f; t > 0f; t -= Time.deltaTime * 1.5f)

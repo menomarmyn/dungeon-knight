@@ -8,12 +8,14 @@ public class JuiceSwitch : MonoBehaviour
     void OnEnable()
     {
         Juice.Changed += Refresh;
+        Loc.Changed += Refresh;
         Refresh();
     }
 
     void OnDisable()
     {
         Juice.Changed -= Refresh;
+        Loc.Changed -= Refresh;
     }
 
     public void Toggle()
@@ -23,7 +25,7 @@ public class JuiceSwitch : MonoBehaviour
 
     void Refresh()
     {
-        string text = Juice.On ? "FX: ON" : "FX: OFF";
+        string text = Loc.T(Juice.On ? "FX: ON" : "FX: OFF");
         foreach (TextMeshProUGUI t in GetComponentsInChildren<TextMeshProUGUI>(true))
             t.text = text;
     }

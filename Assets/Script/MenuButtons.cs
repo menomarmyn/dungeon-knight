@@ -29,18 +29,34 @@ public class MenuButtons : MonoBehaviour
         {
             SaveSystem.ReportScore(GameScore.Score);
             SaveSystem.Save();
-            scoreText.text = "SCORE " + GameScore.Score;
+            scoreText.text = Loc.F("SCORE {0}", GameScore.Score);
         }
         ShowBest();
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (levelSelectPanel != null) levelSelectPanel.SetActive(false);
         if (confirmPanel != null) confirmPanel.SetActive(false);
+        Loc.Changed += OnLanguage;
+    }
+
+    void OnDestroy()
+    {
+        Loc.Changed -= OnLanguage;
+    }
+
+    // Неделя 14–15: язык сменили в Settings — переписываем тексты, которые собираем в коде.
+    void OnLanguage()
+    {
+        if (scoreText != null)
+            scoreText.text = Loc.F("SCORE {0}", GameScore.Score);
+        ShowBest();
+        if (levelSelectPanel != null && levelSelectPanel.activeSelf)
+            RefreshLevels();
     }
 
     void ShowBest()
     {
         if (bestText != null)
-            bestText.text = "BEST " + SaveSystem.Data.bestScore;
+            bestText.text = Loc.F("BEST {0}", SaveSystem.Data.bestScore);
     }
 
     // --- выбор уровня
@@ -70,7 +86,7 @@ public class MenuButtons : MonoBehaviour
             int number = i + 1;
             bool open = SaveSystem.IsUnlocked(number);
             levelButtons[i].interactable = open;
-            levelLabels[i].text = open ? levels[i].title : "LEVEL " + number + " - LOCKED";
+            levelLabels[i].text = open ? Loc.T(levels[i].title) : Loc.F("LEVEL {0} - LOCKED", number);
             levelLabels[i].color = !open ? new Color(0.55f, 0.55f, 0.6f)
                 : SaveSystem.IsCompleted(number) ? new Color(0.6f, 1f, 0.5f) : Color.white;
         }
