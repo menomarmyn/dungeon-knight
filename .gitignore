@@ -73,3 +73,13 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Release: keystores and passwords never go to Git
+*.keystore
+*.jks
+keystore.properties
+/[Bb]uilds/
+
+# local build artefacts
+/Data/
+*.slnx

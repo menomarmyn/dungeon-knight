@@ -296,6 +296,26 @@ public static class MidtermBuilder
             AssetDatabase.AddObjectToAsset(font.atlasTextures[0], font);
             font.material.name = "PressStart2P Material";
             AssetDatabase.AddObjectToAsset(font.material, font);
+
+            // Неделя 14–15: у PressStart2P нет кириллицы. Русский и казахский (ә ғ қ ң ө ұ ү һ і)
+            // берём из пиксельного Pixelify Sans с дорисованными казахскими буквами — как fallback.
+            var kzTtf = AssetDatabase.LoadAssetAtPath<Font>(Root + "/Fonts/PixelifyKZ.ttf");
+            if (kzTtf != null)
+            {
+                var kz = TMP_FontAsset.CreateFontAsset(kzTtf, 48, 8, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, false);
+                kz.name = "PixelifyKZ SDF";
+                AssetDatabase.CreateAsset(kz, Gen + "/PixelifyKZ SDF.asset");
+                kz.TryAddCharacters("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяӘәҒғҚқҢңӨөҰұҮүҺһІі");
+                kz.atlasTextures[0].name = "PixelifyKZ Atlas";
+                AssetDatabase.AddObjectToAsset(kz.atlasTextures[0], kz);
+                var face = kz.faceInfo;
+                face.scale = 1.3f;   // Кириллица Pixelify ниже, чем буквы PressStart2P, — подтягиваем по высоте.
+                kz.faceInfo = face;
+                kz.material.name = "PixelifyKZ Material";
+                AssetDatabase.AddObjectToAsset(kz.material, kz);
+                EditorUtility.SetDirty(kz);
+                font.fallbackFontAssetTable = new List<TMP_FontAsset> { kz };
+            }
             EditorUtility.SetDirty(font);
             AssetDatabase.SaveAssets();
         }
@@ -722,7 +742,30 @@ public static class MidtermBuilder
         t.color = color;
         t.alignment = align;
         t.raycastTarget = false;
+        // Неделя 14–15: русский и казахский длиннее английского — шрифт уменьшается, если не влезает.
+        t.enableAutoSizing = true;
+        t.fontSizeMax = size;
+        t.fontSizeMin = Mathf.Max(14f, size * 0.4f);
+        if (Loc.Has(text))
+            rt.gameObject.AddComponent<LocText>().source = text;
         return t;
+    }
+
+    // Неделя 14–15: строка «LANGUAGE  EN RU KZ» в окне Settings.
+    static void MakeLanguageRow(Transform parent, Vector2 pos)
+    {
+        var row = UI("LanguageRow", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), pos, new Vector2(1000, 120));
+        Txt("Label", row, "LANGUAGE", 40, Color.white, new Vector2(0, 0.5f), new Vector2(135, 0), new Vector2(260, 80), TextAlignmentOptions.Left, false);
+        var lb = row.gameObject.AddComponent<LanguageButtons>();
+        lb.clickClip = Sfx("sfx_click");
+        string[] names = { "EN", "RU", "KZ" };
+        lb.marks = new Image[names.Length];
+        for (int i = 0; i < names.Length; i++)
+        {
+            var b = MakeButton("Lang_" + names[i], row, names[i], Spr("UI/UI_ButtonGrey"), new Vector2(-20 + i * 200, 0), new Vector2(180, 100));
+            UnityEventTools.AddIntPersistentListener(b.onClick, lb.SetLanguage, i);
+            lb.marks[i] = b.GetComponent<Image>();
+        }
     }
 
     static Canvas MakeCanvas(GameObject g, int order)
@@ -744,7 +787,10 @@ public static class MidtermBuilder
         var b = img.gameObject.AddComponent<Button>();
         var nav = b.navigation; nav.mode = Navigation.Mode.None; b.navigation = nav;
         var colors = b.colors; colors.highlightedColor = new Color(1f, 0.95f, 0.8f); colors.pressedColor = new Color(0.75f, 0.7f, 0.65f); b.colors = colors;
-        Txt("Label", img.transform, label, 52, Color.white, new Vector2(0.5f, 0.5f), new Vector2(0, 4), size);
+        Txt("Label", img.transform, label, 52, Color.white, new Vector2(0.5f, 0.5f), new Vector2(0, 4), size - new Vector2(40, 10));
+        // Надпись кнопки — в одну строку: длинный перевод уменьшается, а не переносится.
+        foreach (var t in img.GetComponentsInChildren<TextMeshProUGUI>(true))
+            t.textWrappingMode = TextWrappingModes.NoWrap;
         return b;
     }
 
@@ -845,6 +891,7 @@ public static class MidtermBuilder
         UnityEventTools.AddPersistentListener(restart.onClick, pauseMenu.Restart);
         // Неделя 13: эффекты ON/OFF — для видео «до / после»: пауза -> FX OFF -> продолжить тот же момент.
         var fxB = MakeButton("EffectsButton", win.transform, "FX: ON", Spr("UI/UI_ButtonGrey"), new Vector2(0, -150), new Vector2(580, 130));
+        foreach (var lt in fxB.GetComponentsInChildren<LocText>(true)) UnityEngine.Object.DestroyImmediate(lt);
         var fxSwitch = fxB.gameObject.AddComponent<JuiceSwitch>();
         UnityEventTools.AddPersistentListener(fxB.onClick, fxSwitch.Toggle);
         var menuB = MakeButton("MenuButton", win.transform, "MENU", Spr("UI/UI_ButtonGrey"), new Vector2(0, -300), new Vector2(580, 130));
@@ -865,14 +912,34 @@ public static class MidtermBuilder
         var ssafe = UI("SafeArea", sPanel.transform, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         Stretch(ssafe);
         ssafe.gameObject.AddComponent<SafeArea>();
-        var swin = Img("Window", ssafe, Spr("UI/UI_Panel"), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100, 700), true);
+        var swin = Img("Window", ssafe, Spr("UI/UI_Panel"), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100, 860), true);
         Txt("Title", swin.transform, "SETTINGS", 84, new Color32(254, 174, 52, 255), new Vector2(0.5f, 1), new Vector2(0, -105), new Vector2(1000, 110));
-        MakeVolumeSlider(swin.transform, "MUSIC", AudioPrefs.Music, new Vector2(0, 90));
-        MakeVolumeSlider(swin.transform, "SFX", AudioPrefs.Sfx, new Vector2(0, -70));
-        var sBack = MakeButton("BackButton", swin.transform, "BACK", Spr("UI/UI_Button"), new Vector2(0, -230), new Vector2(520, 110));
+        MakeLanguageRow(swin.transform, new Vector2(0, 190));
+        MakeVolumeSlider(swin.transform, "MUSIC", AudioPrefs.Music, new Vector2(0, 50));
+        MakeVolumeSlider(swin.transform, "SFX", AudioPrefs.Sfx, new Vector2(0, -100));
+        var sBack = MakeButton("BackButton", swin.transform, "BACK", Spr("UI/UI_Button"), new Vector2(0, -290), new Vector2(520, 110));
         UnityEventTools.AddPersistentListener(sBack.onClick, pauseMenu.CloseSettings);
         pauseMenu.settingsPanel = sPanel.gameObject;
         sPanel.gameObject.SetActive(false);
+
+        // Неделя 14–15: экран смерти — «+1 LIFE (AD)» (rewarded, только по выбору игрока) или «RETRY».
+        var dPanel = Img("DeathPanel", g.transform, Spr("FX/WhitePixel"), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+        Stretch(dPanel.rectTransform);
+        dPanel.color = new Color(0.1f, 0.02f, 0.05f, 0.82f);
+        var dsafe = UI("SafeArea", dPanel.transform, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        Stretch(dsafe);
+        dsafe.gameObject.AddComponent<SafeArea>();
+        var dwin = Img("Window", dsafe, Spr("UI/UI_Panel"), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 700), true);
+        Txt("Title", dwin.transform, "YOU DIED", 90, new Color32(246, 117, 122, 255), new Vector2(0.5f, 1), new Vector2(0, -115), new Vector2(900, 120));
+        var revive = MakeButton("ReviveButton", dwin.transform, "+1 LIFE (AD)", Spr("UI/UI_Button"), new Vector2(0, 30), new Vector2(780, 140));
+        var retry = MakeButton("RetryButton", dwin.transform, "RETRY", Spr("UI/UI_ButtonGrey"), new Vector2(0, -160), new Vector2(560, 130));
+        var death = g.AddComponent<DeathScreen>();
+        death.panel = dPanel.gameObject;
+        death.reviveButton = revive.gameObject;
+        death.clickClip = Sfx("sfx_click");
+        UnityEventTools.AddPersistentListener(revive.onClick, death.WatchAdForLife);
+        UnityEventTools.AddPersistentListener(retry.onClick, death.Retry);
+        dPanel.gameObject.SetActive(false);
 
         return SavePrefab(g, "HUD");
     }
@@ -1176,15 +1243,25 @@ public static class MidtermBuilder
         var psafe = UI("SafeArea", panel.transform, Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         Stretch(psafe);
         psafe.gameObject.AddComponent<SafeArea>();
-        var win = Img("Window", psafe, Spr("UI/UI_Panel"), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1100, 880), true);
+        var win = Img("Window", psafe, Spr("UI/UI_Panel"), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1160, 1040), true);
         Txt("Title", win.transform, "SETTINGS", 84, new Color32(254, 174, 52, 255), new Vector2(0.5f, 1), new Vector2(0, -105), new Vector2(1000, 110));
+        MakeLanguageRow(win.transform, new Vector2(0, 280));
         MakeVolumeSlider(win.transform, "MUSIC", AudioPrefs.Music, new Vector2(0, 150));
-        MakeVolumeSlider(win.transform, "SFX", AudioPrefs.Sfx, new Vector2(0, -10));
-        var reset = MakeButton("ResetButton", win.transform, "RESET PROGRESS", Spr("UI/UI_ButtonGrey"), new Vector2(0, -165), new Vector2(680, 110));
+        MakeVolumeSlider(win.transform, "SFX", AudioPrefs.Sfx, new Vector2(0, 10));
+        // Неделя 14–15: политика конфиденциальности (GitHub Pages) и форма согласия UMP.
+        var privacy = win.gameObject.AddComponent<PrivacyButtons>();
+        privacy.clickClip = Sfx("sfx_click");
+        var policy = MakeButton("PrivacyPolicyButton", win.transform, "PRIVACY POLICY", Spr("UI/UI_ButtonGrey"), new Vector2(-260, -255), new Vector2(500, 100));
+        UnityEventTools.AddPersistentListener(policy.onClick, privacy.OpenPolicy);
+        var options = MakeButton("PrivacyOptionsButton", win.transform, "PRIVACY OPTIONS", Spr("UI/UI_ButtonGrey"), new Vector2(260, -255), new Vector2(500, 100));
+        UnityEventTools.AddPersistentListener(options.onClick, privacy.OpenOptions);
+        privacy.optionsButton = options.gameObject;
+        privacy.policyButton = policy.GetComponent<RectTransform>();
+        var reset = MakeButton("ResetButton", win.transform, "RESET PROGRESS", Spr("UI/UI_ButtonGrey"), new Vector2(0, -130), new Vector2(680, 110));
         reset.transform.Find("Label").GetComponent<TextMeshProUGUI>().fontSize = 40;
         reset.transform.Find("Label_Shadow").GetComponent<TextMeshProUGUI>().fontSize = 40;
         UnityEventTools.AddPersistentListener(reset.onClick, mb.AskReset);
-        var back = MakeButton("BackButton", win.transform, "BACK", Spr("UI/UI_Button"), new Vector2(0, -310), new Vector2(520, 110));
+        var back = MakeButton("BackButton", win.transform, "BACK", Spr("UI/UI_Button"), new Vector2(0, -390), new Vector2(520, 110));
         UnityEventTools.AddPersistentListener(back.onClick, mb.CloseSettings);
         panel.gameObject.SetActive(false);
         return panel.gameObject;

@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a4ed3e291b7e60c4d899ba199487aa28, type: 3}
   m_Name: Juice
   m_EditorClassIdentifier: Assembly-CSharp::JuiceSettings
-  hitSparks: {fileID: 8864310945357627261, guid: 05eb8d0bc735e244593c65aa14aa654a, type: 3}
-  enemyDeath: {fileID: 2006172314546639190, guid: bbc4a91a15f95924eaef765e704de9bc, type: 3}
-  pickup: {fileID: 2203433031288433918, guid: a2c62133f97471d42b555fe9567deb0c, type: 3}
-  landDust: {fileID: 4570998838956463158, guid: 203d8473a1077b9469166609fd815207, type: 3}
-  playerHurt: {fileID: 6941506920010112460, guid: ed329d8c9c7ef5c47a8bdecca7c9e6f9, type: 3}
-  portalOpen: {fileID: 1494835846901917780, guid: 806caa97f6604194da6e6250ae59baf0, type: 3}
+  hitSparks: {fileID: 3127502748030336379, guid: 05eb8d0bc735e244593c65aa14aa654a, type: 3}
+  enemyDeath: {fileID: 1451765972744246634, guid: bbc4a91a15f95924eaef765e704de9bc, type: 3}
+  pickup: {fileID: 880252695731267829, guid: a2c62133f97471d42b555fe9567deb0c, type: 3}
+  landDust: {fileID: 1460044714638058267, guid: 203d8473a1077b9469166609fd815207, type: 3}
+  playerHurt: {fileID: 8561756284005476462, guid: ed329d8c9c7ef5c47a8bdecca7c9e6f9, type: 3}
+  portalOpen: {fileID: 2170091327435185574, guid: 806caa97f6604194da6e6250ae59baf0, type: 3}
   flashHold: 0.08
   flashFade: 0.06
   hitStopKill: 0.05

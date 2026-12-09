@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &9119062300386431275
+--- !u!1 &6869841381996608649
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8450101970217277215}
-  - component: {fileID: 4570998838956463158}
-  - component: {fileID: 250257452015214924}
+  - component: {fileID: 7020689099788702071}
+  - component: {fileID: 1460044714638058267}
+  - component: {fileID: 4481243408437750523}
   m_Layer: 0
   m_Name: FX_LandDust
   m_TagString: Untagged
@@ -18,13 +18,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8450101970217277215
+--- !u!4 &7020689099788702071
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9119062300386431275}
+  m_GameObject: {fileID: 6869841381996608649}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -33,13 +33,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!198 &4570998838956463158
+--- !u!198 &1460044714638058267
 ParticleSystem:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9119062300386431275}
+  m_GameObject: {fileID: 6869841381996608649}
   serializedVersion: 8
   lengthInSec: 0.5
   simulationSpeed: 1
@@ -2240,14 +2240,14 @@ ParticleSystem:
         m_PostInfinity: 2
         m_RotationOrder: 4
     vectorLabel1_3: W
---- !u!199 &250257452015214924
+--- !u!199 &4481243408437750523
 ParticleSystemRenderer:
   serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9119062300386431275}
+  m_GameObject: {fileID: 6869841381996608649}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
