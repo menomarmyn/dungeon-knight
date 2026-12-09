@@ -27,7 +27,7 @@ public static class ReleaseTools
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageName);
         PlayerSettings.bundleVersion = Version;
         PlayerSettings.Android.bundleVersionCode = VersionCode;
-        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+        PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26;   // Unity 6.6 не поддерживает ниже 26 (задание просит 24).
         PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -42,7 +42,7 @@ public static class ReleaseTools
             PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
 
         AssetDatabase.SaveAssets();
-        Debug.Log($"[Release] Android: {PackageName} {Version} ({VersionCode}), API 24..36, IL2CPP ARM64");
+        Debug.Log($"[Release] Android: {PackageName} {Version} ({VersionCode}), API 26..36, IL2CPP ARM64");
     }
 
     [MenuItem("Release/2. Build APK (test on phone)", priority = 20)]
@@ -77,15 +77,21 @@ public static class ReleaseTools
         PlayerSettings.WebGL.decompressionFallback = false;
         PlayerSettings.defaultWebScreenWidth = 1280;
         PlayerSettings.defaultWebScreenHeight = 720;
-        Build(new BuildPlayerOptions { scenes = Scenes, locationPathName = "Builds/WebGL", target = BuildTarget.WebGL, targetGroup = BuildTargetGroup.WebGL });
+        // Свой шаблон: согласие, тестовая реклама (H5 Games Ads), ссылка на политику конфиденциальности.
+        PlayerSettings.WebGL.template = "PROJECT:DungeonKnight";
+        if (Build(new BuildPlayerOptions { scenes = Scenes, locationPathName = "Builds/WebGL", target = BuildTarget.WebGL, targetGroup = BuildTargetGroup.WebGL }))
+        {
+            if (File.Exists("docs/privacy.html")) File.Copy("docs/privacy.html", "Builds/WebGL/privacy.html", true);
+            File.WriteAllText("Builds/WebGL/.nojekyll", "");
+        }
     }
 
-    static void Build(BuildPlayerOptions options)
+    static bool Build(BuildPlayerOptions options)
     {
         if (EditorApplication.isPlaying)
         {
             Debug.LogError("[Release] Stop Play mode first.");
-            return;
+            return false;
         }
         BuildReport report = BuildPipeline.BuildPlayer(options);
         var s = report.summary;
@@ -93,5 +99,6 @@ public static class ReleaseTools
         if (s.result == BuildResult.Succeeded) Debug.Log(msg); else Debug.LogError(msg);
         Directory.CreateDirectory("Builds");
         File.WriteAllText("Builds/last_build.txt", msg);
+        return s.result == BuildResult.Succeeded;
     }
 }

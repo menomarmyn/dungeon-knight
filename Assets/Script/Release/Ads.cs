@@ -7,13 +7,18 @@ using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 using GoogleMobileAds.Ump.Api;
 #endif
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
 
 // Неделя 14–15: реклама AdMob по правилам курса.
 // Rewarded: игрок сам жмёт «+1 LIFE (AD)» на экране смерти, награда — только в колбэке Show(reward).
 // Interstitial: только между уровнями и не чаще раза в 3 минуты после ЛЮБОЙ полноэкранной рекламы.
 // Banner: только в меню и на экране победы, в уровне его нет.
 // Перед первым запросом рекламы — согласие через Google UMP (для EEA, UK, Швейцарии).
-// В WebGL и в редакторе без Android/iOS реклама просто выключена (код ниже не компилируется).
+// WebGL (GitHub Pages): те же правила, показы делает страница (WebGL-шаблон DungeonKnight, TemplateData/ads.js)
+// через Google H5 Games Ads в тестовом режиме; мост — Assets/Plugins/WebGL/WebAds.jslib.
+// В редакторе реклама выключена.
 public class Ads : MonoBehaviour
 {
     public static Ads Instance { get; private set; }
@@ -47,6 +52,20 @@ public class Ads : MonoBehaviour
     bool initialized;
 #endif
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [DllImport("__Internal")] static extern void WebAds_Init(string receiver);
+    [DllImport("__Internal")] static extern void WebAds_ShowRewarded();
+    [DllImport("__Internal")] static extern void WebAds_ShowInterstitial();
+    [DllImport("__Internal")] static extern void WebAds_SetBanner(int show);
+    [DllImport("__Internal")] static extern void WebAds_ShowPrivacyOptions();
+    [DllImport("__Internal")] static extern int WebAds_Available();
+
+    bool webRewardReady;
+    Action webReward;   // награда за rewarded — только из OnWebReward («досмотрел»)
+    Action webDone;     // что делать после закрытия полноэкранной рекламы
+    bool webEarned;
+#endif
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Bootstrap()
     {
@@ -72,8 +91,48 @@ public class Ads : MonoBehaviour
     {
 #if UNITY_ANDROID || UNITY_IOS
         RequestConsent();
+#elif UNITY_WEBGL && !UNITY_EDITOR
+        if (WebAds_Available() == 0) return;   // страница без ads.js — рекламы нет
+        WebAds_Init(gameObject.name);           // страница сама спросит согласие
+        OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
 #endif
     }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+    // ---------- ответы страницы (SendMessage из ads.js)
+    void OnWebState(string s)   // "согласие известно, rewarded готов, privacy options доступны"
+    {
+        var p = s.Split(',');
+        CanRequestAds = p.Length > 0 && p[0] == "1";
+        webRewardReady = p.Length > 1 && p[1] == "1";
+        PrivacyOptionsRequired = p.Length > 2 && p[2] == "1";
+        StateChanged?.Invoke();
+    }
+
+    // «Досмотрел»: награда засчитана, но применяется после закрытия рекламы,
+    // чтобы игра не шла под оверлеем (на Android Unity сам на паузе, пока реклама на экране).
+    void OnWebReward(string _)
+    {
+        webEarned = true;
+    }
+
+    void OnWebAdStart(string _)
+    {
+        AudioListener.pause = true;
+    }
+
+    void OnWebAdDone(string _)
+    {
+        AudioListener.pause = false;
+        var r = webEarned ? webReward : null;   // закрыл раньше времени — награды нет
+        webReward = null;
+        webEarned = false;
+        r?.Invoke();
+        var d = webDone;
+        webDone = null;
+        d?.Invoke();
+    }
+#endif
 
     // ---------- согласие (UMP), каждый запуск до любого запроса рекламы
 #if UNITY_ANDROID || UNITY_IOS
@@ -124,6 +183,9 @@ public class Ads : MonoBehaviour
 
     public void ShowPrivacyOptions()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        WebAds_ShowPrivacyOptions();
+#endif
 #if UNITY_ANDROID || UNITY_IOS
         ConsentForm.ShowPrivacyOptionsForm(error =>
         {
@@ -160,6 +222,8 @@ public class Ads : MonoBehaviour
         {
 #if UNITY_ANDROID || UNITY_IOS
             return rewarded != null && rewarded.CanShowAd();
+#elif UNITY_WEBGL && !UNITY_EDITOR
+            return CanRequestAds && webRewardReady;
 #else
             return false;
 #endif
@@ -173,6 +237,13 @@ public class Ads : MonoBehaviour
         if (!RewardReady) return;
         lastFullScreenAd = Time.realtimeSinceStartup;
         rewarded.Show(reward => MobileAdsEventExecutor.ExecuteInUpdate(giveReward));
+#elif UNITY_WEBGL && !UNITY_EDITOR
+        if (!RewardReady) return;
+        lastFullScreenAd = Time.realtimeSinceStartup;
+        webReward = giveReward;
+        webEarned = false;
+        webDone = () => lastFullScreenAd = Time.realtimeSinceStartup;
+        WebAds_ShowRewarded();
 #endif
     }
 
@@ -212,6 +283,19 @@ public class Ads : MonoBehaviour
             ad.Show();
             return;
         }
+#elif UNITY_WEBGL && !UNITY_EDITOR
+        bool webCooled = Time.realtimeSinceStartup - lastFullScreenAd >= InterstitialCooldown;
+        if (webCooled && CanRequestAds && webDone == null)
+        {
+            lastFullScreenAd = Time.realtimeSinceStartup;
+            webDone = () =>
+            {
+                lastFullScreenAd = Time.realtimeSinceStartup;   // Кулдаун считаем от конца рекламы.
+                then?.Invoke();
+            };
+            WebAds_ShowInterstitial();
+            return;
+        }
 #endif
         then?.Invoke();
     }
@@ -236,6 +320,9 @@ public class Ads : MonoBehaviour
             banner.Destroy();   // В уровне баннера нет: он не закроет джойстик и кнопки.
             banner = null;
         }
+#elif UNITY_WEBGL && !UNITY_EDITOR
+        bool menuScene = scene.name == GameSession.MenuScene || scene.name == GameSession.WinScene;
+        WebAds_SetBanner(menuScene ? 1 : 0);
 #endif
     }
 }
