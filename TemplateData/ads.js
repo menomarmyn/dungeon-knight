@@ -131,7 +131,7 @@
       kind === "reward" ? "Rewarded test ad" : "Interstitial test ad");
     var body = el("div", "dk-ad-body",
       kind === "reward"
-        ? "Watch to the end to get <b>+1 life</b>."
+        ? "Watch to the end to get <b>+1 life</b>. Closing early gives no reward."
         : "Short break between levels.");
     var timer = el("div", "dk-ad-timer", "");
     var close = el("button", "dk-ad-close", "✕");
@@ -153,8 +153,7 @@
     }
     var t = null; tick();
     close.onclick = function () {
-      if (kind === "reward" && !rewarded &&
-          !confirm("Close the ad now? You will not get +1 life.")) return;
+      // Закрыл rewarded раньше конца — как в AdMob: награды нет, игрок остаётся на экране смерти.
       clearTimeout(t); box.remove(); onDone();
     };
   }
