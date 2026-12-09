@@ -9,11 +9,21 @@ public class Projectile : MonoBehaviour
 
     protected int Damage => stats.damage;
 
-    protected virtual void Start()
+    float life;
+
+    // Неделя 14–15: снаряд берётся из пула много раз, поэтому всё сбрасываем в OnEnable, а не в Start.
+    protected virtual void OnEnable()
     {
         // Летим туда, куда смотрит снаряд (ось X объекта).
         GetComponent<Rigidbody2D>().linearVelocity = transform.right * stats.speed;
-        Destroy(gameObject, stats.lifetime);
+        life = stats.lifetime;
+    }
+
+    protected virtual void Update()
+    {
+        life -= Time.deltaTime;
+        if (life <= 0f)
+            Pool.Despawn(gameObject);   // Вместо Destroy(gameObject, lifetime).
     }
 
     // Каждый наследник сам решает, в кого он попадает.
@@ -25,8 +35,8 @@ public class Projectile : MonoBehaviour
     protected void Impact()
     {
         if (hitFx != null)
-            Instantiate(hitFx, transform.position, Quaternion.identity);
-        Destroy(gameObject);
+            Pool.Spawn(hitFx, transform.position, Quaternion.identity);
+        Pool.Despawn(gameObject);
     }
 
     // Стены и пол — это не триггеры. Односторонние уступы пропускаем.

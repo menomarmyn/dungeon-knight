@@ -92,7 +92,7 @@ public class GoblinArcher : Enemy
                 StopAim();
                 Vector2 d = (target - Bow).normalized;
                 float angle = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
-                Instantiate(arrowPrefab, Bow, Quaternion.Euler(0f, 0f, angle));
+                Pool.Spawn(arrowPrefab, Bow, Quaternion.Euler(0f, 0f, angle));
                 GameAudio.Play(shootClip, 0.7f);
                 state = State.Cooldown;
                 timer = S.cooldown;

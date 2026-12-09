@@ -107,7 +107,7 @@ public class Boss : Enemy
             for (int i = 0; i < count; i++)
             {
                 float a = baseAngle - spread / 2f + spread * i / (count - 1);
-                Instantiate(orbPrefab, transform.position, Quaternion.Euler(0f, 0f, a));
+                Pool.Spawn(orbPrefab, transform.position, Quaternion.Euler(0f, 0f, a));
             }
             GameAudio.Play(shotClip);
             yield return new WaitForSeconds(S.fanWaveGap);
@@ -134,8 +134,8 @@ public class Boss : Enemy
         {
             Destroy(warnings[i]);
             // Поворот -90°: transform.right смотрит вниз, снаряд летит вниз.
-            Instantiate(fireballPrefab, new Vector3(xs[i], ceilingY, 0f), Quaternion.Euler(0f, 0f, -90f));
-            Instantiate(fireballPrefab, new Vector3(xs[i], ceilingY - 1.5f, 0f), Quaternion.Euler(0f, 0f, -90f));
+            Pool.Spawn(fireballPrefab, new Vector3(xs[i], ceilingY, 0f), Quaternion.Euler(0f, 0f, -90f));
+            Pool.Spawn(fireballPrefab, new Vector3(xs[i], ceilingY - 1.5f, 0f), Quaternion.Euler(0f, 0f, -90f));
         }
         GameAudio.Play(shotClip);
     }
@@ -162,7 +162,7 @@ public class Boss : Enemy
     {
         // Убираем все снаряды босса.
         foreach (EnemyProjectile p in FindObjectsByType<EnemyProjectile>())
-            Destroy(p.gameObject);
+            Pool.Despawn(p.gameObject);
 
         GameAudio.Play(roarClip);
         Juice.Shake(Juice.S.shakeBossDeath);
