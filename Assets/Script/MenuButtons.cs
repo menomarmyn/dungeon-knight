@@ -38,7 +38,7 @@ public class MenuButtons : MonoBehaviour
         {
             SaveSystem.ReportScore(GameScore.Score);
             SaveSystem.Save();
-            scoreText.text = Loc.F("SCORE {0}", GameScore.Score);
+            SetText(scoreText, Loc.F("SCORE {0}", GameScore.Score));
         }
         ShowBest();
         if (settingsPanel != null) settingsPanel.SetActive(false);
@@ -56,16 +56,26 @@ public class MenuButtons : MonoBehaviour
     void OnLanguage()
     {
         if (scoreText != null)
-            scoreText.text = Loc.F("SCORE {0}", GameScore.Score);
+            SetText(scoreText, Loc.F("SCORE {0}", GameScore.Score));
         ShowBest();
         if (levelSelectPanel != null && levelSelectPanel.activeSelf)
             RefreshLevels();
     }
 
+    // У текста в сцене есть тень — копия с именем «<имя>_Shadow» под ним. Тень статичная (с английским
+    // «BEST 0»), поэтому меняем её вместе с основным текстом, иначе под «РЕКОРД 0» просвечивает «BEST 0».
+    static void SetText(TMPro.TextMeshProUGUI label, string value)
+    {
+        label.text = value;
+        Transform shadow = label.transform.parent != null ? label.transform.parent.Find(label.name + "_Shadow") : null;
+        if (shadow != null && shadow.TryGetComponent(out TMPro.TMP_Text shadowText))
+            shadowText.text = value;
+    }
+
     void ShowBest()
     {
         if (bestText != null)
-            bestText.text = Loc.F("BEST {0}", SaveSystem.Data.bestScore);
+            SetText(bestText, Loc.F("BEST {0}", SaveSystem.Data.bestScore));
     }
 
     // --- выбор уровня
