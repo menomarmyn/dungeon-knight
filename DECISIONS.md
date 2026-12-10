@@ -54,6 +54,11 @@ Date format: YYYY-MM-DD.
 
 ### Seilbekov Omar — Sound + UI + languages (kk / ru / en, language setting, level select from catalog)
 
+2026-12-09  Asked Claude for kk / ru / en. It suggested the Localization package; I chose a small Loc table in code (key = English text) + LocText, because MidtermBuilder regenerates the scenes and a code table cannot get out of sync with them. Language buttons in both Settings windows, saved in PlayerPrefs.
+2026-12-09  PressStart2P has no Cyrillic, so the first Kazakh build showed boxes. Added a fallback font (Pixelify Sans with Ә Ғ Қ Ң Ө Ұ Ү Һ І, plus О П Ш Щ drawn in) and checked every screen in KZ.
+2026-12-09  Russian/Kazakh labels were longer and wrapped to two lines; buttons are now one line with auto-size, and the fallback face is scaled 1.3 so the letters match PressStart2P in height.
+2026-12-09  Claude's first object pool called SetActive(false) on the prefab asset itself, which changes the asset on disk in the Editor — caught it and switched to Instantiate + SetActive(false) on the copy. Details of ads / pooling / Android are in the Release Sprint section below.
+
 ### Sabina Mustafina — Player + controls (dash, wall slide and wall jump, camera look-ahead)
 
 ## Weeks 14–15 — Release Sprint (ads, Android build, store page, kk/ru/en)
