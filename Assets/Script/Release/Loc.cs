@@ -1,8 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using UnityEngine;
 
-// Неделя 14–15: локализация kk / ru / en. Ключ — английская строка, в таблице — перевод на kk и ru.
+// Неделя 14–15: локализация kk / ru / en.
+// Все строки — в одном файле Assets/Midterm/Resources/strings.csv: key,en,ru,kk.
+// Ключ — английский текст (так названия уровней и таблички из LevelData работают без отдельных ключей).
+// Нет ключа или пустая ячейка → возвращается сам ключ: игра не ломается, а пропуск сразу видно.
 // Язык хранится в PlayerPrefs "lang" и переживает перезапуск игры.
 public static class Loc
 {
@@ -10,7 +15,9 @@ public static class Loc
     public static event Action Changed;
 
     const string PrefKey = "lang";
+    const string FileName = "strings";   // Resources/strings.csv
     static int lang = -1;
+    static Dictionary<string, string[]> table;
 
     public static int Lang
     {
@@ -20,7 +27,7 @@ public static class Loc
             {
                 string saved = PlayerPrefs.GetString(PrefKey, "");
                 int i = Array.IndexOf(Codes, saved);
-                lang = i >= 0 ? i : (Application.systemLanguage == SystemLanguage.Russian ? 1 : 0);
+                lang = i >= 0 ? i : SystemDefault();
             }
             return lang;
         }
@@ -33,70 +40,108 @@ public static class Loc
         }
     }
 
-    public static string T(string en)
+    public static void SetLanguage(string code)
     {
-        if (string.IsNullOrEmpty(en) || Lang == 0)
-            return en;
-        return Table.TryGetValue(en, out var tr) ? tr[Lang - 1] : en;
+        int i = Array.IndexOf(Codes, code);
+        if (i >= 0) Lang = i;
     }
 
-    public static string F(string en, params object[] args) => string.Format(T(en), args);
+    // Первый запуск: язык системы. В SystemLanguage нет казахского, поэтому смотрим ещё и культуру ("kk-KZ").
+    static int SystemDefault()
+    {
+        string culture = "";
+        try { culture = CultureInfo.CurrentCulture.Name; } catch (Exception) { }
+        if (culture.StartsWith("kk", StringComparison.OrdinalIgnoreCase)) return 2;
+        if (Application.systemLanguage == SystemLanguage.Russian || culture.StartsWith("ru", StringComparison.OrdinalIgnoreCase)) return 1;
+        return 0;
+    }
+
+    public static string T(string key)
+    {
+        if (string.IsNullOrEmpty(key))
+            return key;
+        if (!Table.TryGetValue(key, out var row))
+            return key;
+        string s = row[Lang];
+        return string.IsNullOrEmpty(s) ? key : s;
+    }
+
+    // То же, что T — под именем из плана команды (Loc.Get("PLAY")).
+    public static string Get(string key) => T(key);
+
+    public static string F(string key, params object[] args) => string.Format(T(key), args);
 
     // Билдер сцен вешает LocText только на строки из таблицы (динамические тексты переводит код).
-    public static bool Has(string en) => !string.IsNullOrEmpty(en) && Table.ContainsKey(en);
+    public static bool Has(string key) => !string.IsNullOrEmpty(key) && Table.ContainsKey(key);
 
-    // { English, { Русский, Қазақша } }
-    static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>
+    static Dictionary<string, string[]> Table
     {
-        { "PLAY", new[] { "ИГРАТЬ", "ОЙНАУ" } },
-        { "SETTINGS", new[] { "НАСТРОЙКИ", "БАПТАУЛАР" } },
-        { "QUIT", new[] { "ВЫХОД", "ШЫҒУ" } },
-        { "RISE OF THE SLIME KING", new[] { "ВОССТАНИЕ КОРОЛЯ СЛИЗНЕЙ", "ШЫРЫШ ПАТШАНЫҢ ӨРЛЕУІ" } },
-        { "COLLECT CRYSTALS - DEFEAT THE KING", new[] { "СОБЕРИ КРИСТАЛЛЫ - ПОБЕДИ КОРОЛЯ", "КРИСТАЛДАРДЫ ЖИНА - ПАТШАНЫ ЖЕҢ" } },
-        { "BEST {0}", new[] { "РЕКОРД {0}", "РЕКОРД {0}" } },
-        { "SCORE {0}", new[] { "ОЧКИ {0}", "ҰПАЙ {0}" } },
-        { "SELECT LEVEL", new[] { "ВЫБОР УРОВНЯ", "ДЕҢГЕЙДІ ТАҢДА" } },
-        { "LEVEL {0} - LOCKED", new[] { "УРОВЕНЬ {0} - ЗАКРЫТ", "{0}-ДЕҢГЕЙ - ЖАБЫҚ" } },
-        { "LEVEL 1 - THE CRYPT", new[] { "УРОВЕНЬ 1 - СКЛЕП", "1-ДЕҢГЕЙ - САҒАНА" } },
-        { "LEVEL 2 - DEEP HALLS", new[] { "УРОВЕНЬ 2 - ГЛУБОКИЕ ЗАЛЫ", "2-ДЕҢГЕЙ - ТЕРЕҢ ЗАЛДАР" } },
-        { "SLIME KING", new[] { "КОРОЛЬ СЛИЗНЕЙ", "ШЫРЫШ ПАТША" } },
-        { "MAIN MENU", new[] { "ГЛАВНОЕ МЕНЮ", "БАСТЫ МӘЗІР" } },
-        { "BACK", new[] { "НАЗАД", "АРТҚА" } },
-        { "MUSIC", new[] { "МУЗЫКА", "МУЗЫКА" } },
-        { "SFX", new[] { "ЗВУКИ", "ДЫБЫСТАР" } },
-        { "OFF", new[] { "ВЫКЛ", "ӨШІК" } },
-        { "RESET PROGRESS", new[] { "СБРОСИТЬ ПРОГРЕСС", "ПРОГРЕСТІ ӨШІРУ" } },
-        { "RESET ALL PROGRESS?", new[] { "СБРОСИТЬ ВЕСЬ ПРОГРЕСС?", "БАРЛЫҚ ПРОГРЕСТІ ӨШІРУ КЕРЕК ПЕ?" } },
-        { "UNLOCKED LEVELS AND BEST SCORE WILL BE ERASED", new[] { "ОТКРЫТЫЕ УРОВНИ И РЕКОРД БУДУТ УДАЛЕНЫ", "АШЫЛҒАН ДЕҢГЕЙЛЕР МЕН РЕКОРД ӨШІРІЛЕДІ" } },
-        { "YES", new[] { "ДА", "ИӘ" } },
-        { "NO", new[] { "НЕТ", "ЖОҚ" } },
-        { "PAUSED", new[] { "ПАУЗА", "ҮЗІЛІС" } },
-        { "RESUME", new[] { "ПРОДОЛЖИТЬ", "ЖАЛҒАСТЫРУ" } },
-        { "RESTART", new[] { "ЗАНОВО", "ҚАЙТА БАСТАУ" } },
-        { "MENU", new[] { "МЕНЮ", "МӘЗІР" } },
-        { "FX: ON", new[] { "ЭФФЕКТЫ: ВКЛ", "ЭФФЕКТТЕР: ҚОСУЛЫ" } },
-        { "FX: OFF", new[] { "ЭФФЕКТЫ: ВЫКЛ", "ЭФФЕКТТЕР: ӨШІК" } },
-        { "YOU WIN!", new[] { "ПОБЕДА!", "ЖЕҢІС!" } },
-        { "THE SLIME KING IS DEFEATED", new[] { "КОРОЛЬ СЛИЗНЕЙ ПОВЕРЖЕН", "ШЫРЫШ ПАТША ЖЕҢІЛДІ" } },
-        { "THANKS FOR PLAYING!", new[] { "СПАСИБО ЗА ИГРУ!", "ОЙНАҒАНЫҢЫЗҒА РАХМЕТ!" } },
-        { "THE PORTAL IS OPEN!", new[] { "ПОРТАЛ ОТКРЫТ!", "ПОРТАЛ АШЫЛДЫ!" } },
-        { "COLLECT {0} CRYSTALS!", new[] { "СОБЕРИ КРИСТАЛЛЫ: {0}!", "{0} КРИСТАЛЛ ЖИНА!" } },
-        { "TIME {0}", new[] { "ВРЕМЯ {0}", "УАҚЫТ {0}" } },
-        { "TIME'S UP!", new[] { "ВРЕМЯ ВЫШЛО!", "УАҚЫТ БІТТІ!" } },
-        { "YOU DIED", new[] { "ТЫ ПОГИБ", "СЕН ҚАЗА ТАПТЫҢ" } },
-        { "+1 LIFE (AD)", new[] { "+1 ЖИЗНЬ (РЕКЛАМА)", "+1 ӨМІР (ЖАРНАМА)" } },
-        { "RETRY", new[] { "ЕЩЁ РАЗ", "ҚАЙТАЛАУ" } },
-        { "LANGUAGE", new[] { "ЯЗЫК", "ТІЛ" } },
-        { "PRIVACY POLICY", new[] { "ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ", "ҚҰПИЯЛЫЛЫҚ САЯСАТЫ" } },
-        { "MOVE: JOYSTICK / A D", new[] { "ХОДЬБА: ДЖОЙСТИК / A D", "ЖҮРУ: ДЖОЙСТИК / A D" } },
-        { "JUMP: GREEN / SPACE", new[] { "ПРЫЖОК: ЗЕЛЁНАЯ / ПРОБЕЛ", "СЕКІРУ: ЖАСЫЛ / ПРОБЕЛ" } },
-        { "PITS = RESTART", new[] { "ЯМА = ЗАНОВО", "ШҰҢҚЫР = ҚАЙТА" } },
-        { "FIRE: RED / X", new[] { "ОГОНЬ: КРАСНАЯ / X", "АТУ: ҚЫЗЫЛ / X" } },
-        { "COLLECT 6 CRYSTALS", new[] { "СОБЕРИ 6 КРИСТАЛЛОВ", "6 КРИСТАЛЛ ЖИНА" } },
-        { "RED LINE = ARROW!", new[] { "КРАСНАЯ ЛИНИЯ = СТРЕЛА!", "ҚЫЗЫЛ СЫЗЫҚ = ЖЕБЕ!" } },
-        { "RIDE THE PLATFORM", new[] { "ПРОКАТИСЬ НА ПЛАТФОРМЕ", "ПЛАТФОРМАҒА МІН" } },
-        { "WATCH THE CEILING!", new[] { "СЛЕДИ ЗА ПОТОЛКОМ!", "ТӨБЕГЕ ҚАРА!" } },
-        { "THE KING AWAITS...", new[] { "КОРОЛЬ ЖДЁТ...", "ПАТША КҮТІП ТҰР..." } },
-        { "PRIVACY OPTIONS", new[] { "НАСТРОЙКИ РЕКЛАМЫ", "ЖАРНАМА БАПТАУЛАРЫ" } },
-    };
+        get
+        {
+            if (table == null) Load();
+            return table;
+        }
+    }
+
+    // Читается один раз. Колонки по заголовку: key, en, ru, kk (порядок можно менять).
+    static void Load()
+    {
+        table = new Dictionary<string, string[]>();
+        var asset = Resources.Load<TextAsset>(FileName);
+        if (asset == null)
+        {
+            Debug.LogError("[Loc] Resources/" + FileName + ".csv not found — showing keys");
+            return;
+        }
+        var lines = ParseCsv(asset.text);
+        if (lines.Count == 0) return;
+        var header = lines[0];
+        int keyCol = header.IndexOf("key");
+        var col = new int[Codes.Length];
+        for (int c = 0; c < Codes.Length; c++) col[c] = header.IndexOf(Codes[c]);
+        for (int r = 1; r < lines.Count; r++)
+        {
+            var cells = lines[r];
+            if (keyCol < 0 || keyCol >= cells.Count || string.IsNullOrEmpty(cells[keyCol])) continue;
+            var row = new string[Codes.Length];
+            for (int c = 0; c < Codes.Length; c++)
+                row[c] = col[c] >= 0 && col[c] < cells.Count ? cells[col[c]] : "";
+            if (table.ContainsKey(cells[keyCol]))
+                Debug.LogWarning("[Loc] duplicate key in strings.csv: " + cells[keyCol]);
+            table[cells[keyCol]] = row;
+        }
+    }
+
+    // Простой CSV: запятая — разделитель, поле в кавычках может содержать запятые и "" (кавычку).
+    static List<List<string>> ParseCsv(string text)
+    {
+        var rows = new List<List<string>>();
+        var row = new List<string>();
+        var cell = new StringBuilder();
+        bool quoted = false;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char ch = text[i];
+            if (quoted)
+            {
+                if (ch == '"' && i + 1 < text.Length && text[i + 1] == '"') { cell.Append('"'); i++; }
+                else if (ch == '"') quoted = false;
+                else cell.Append(ch);
+            }
+            else if (ch == '"') quoted = true;
+            else if (ch == ',') { row.Add(cell.ToString()); cell.Clear(); }
+            else if (ch == '\n' || ch == '\r')
+            {
+                if (ch == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
+                row.Add(cell.ToString()); cell.Clear();
+                if (row.Count > 1 || row[0].Length > 0) rows.Add(row);
+                row = new List<string>();
+            }
+            else if (ch == '﻿') { }   // BOM из Excel
+            else cell.Append(ch);
+        }
+        row.Add(cell.ToString());
+        if (row.Count > 1 || row[0].Length > 0) rows.Add(row);
+        return rows;
+    }
 }

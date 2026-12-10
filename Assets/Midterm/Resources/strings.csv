@@ -1,0 +1,59 @@
+key,en,ru,kk
+PLAY,PLAY,ИГРАТЬ,ОЙНАУ
+SETTINGS,SETTINGS,НАСТРОЙКИ,БАПТАУЛАР
+QUIT,QUIT,ВЫХОД,ШЫҒУ
+RISE OF THE SLIME KING,RISE OF THE SLIME KING,ВОССТАНИЕ КОРОЛЯ СЛИЗНЕЙ,ШЫРЫШ ПАТШАНЫҢ ӨРЛЕУІ
+COLLECT CRYSTALS - DEFEAT THE KING,COLLECT CRYSTALS - DEFEAT THE KING,СОБЕРИ КРИСТАЛЛЫ - ПОБЕДИ КОРОЛЯ,КРИСТАЛДАРДЫ ЖИНА - ПАТШАНЫ ЖЕҢ
+BEST {0},BEST {0},РЕКОРД {0},РЕКОРД {0}
+SCORE {0},SCORE {0},ОЧКИ {0},ҰПАЙ {0}
+SELECT LEVEL,SELECT LEVEL,ВЫБОР УРОВНЯ,ДЕҢГЕЙДІ ТАҢДА
+LEVEL {0} - LOCKED,LEVEL {0} - LOCKED,УРОВЕНЬ {0} - ЗАКРЫТ,{0}-ДЕҢГЕЙ - ЖАБЫҚ
+LEVEL 1 - THE CRYPT,LEVEL 1 - THE CRYPT,УРОВЕНЬ 1 - СКЛЕП,1-ДЕҢГЕЙ - САҒАНА
+LEVEL 2 - DEEP HALLS,LEVEL 2 - DEEP HALLS,УРОВЕНЬ 2 - ГЛУБОКИЕ ЗАЛЫ,2-ДЕҢГЕЙ - ТЕРЕҢ ЗАЛДАР
+SLIME KING,SLIME KING,КОРОЛЬ СЛИЗНЕЙ,ШЫРЫШ ПАТША
+MAIN MENU,MAIN MENU,ГЛАВНОЕ МЕНЮ,БАСТЫ МӘЗІР
+BACK,BACK,НАЗАД,АРТҚА
+MUSIC,MUSIC,МУЗЫКА,МУЗЫКА
+SFX,SFX,ЗВУКИ,ДЫБЫСТАР
+OFF,OFF,ВЫКЛ,ӨШІК
+RESET PROGRESS,RESET PROGRESS,СБРОСИТЬ ПРОГРЕСС,ПРОГРЕСТІ ӨШІРУ
+RESET ALL PROGRESS?,RESET ALL PROGRESS?,СБРОСИТЬ ВЕСЬ ПРОГРЕСС?,БАРЛЫҚ ПРОГРЕСТІ ӨШІРУ КЕРЕК ПЕ?
+UNLOCKED LEVELS AND BEST SCORE WILL BE ERASED,UNLOCKED LEVELS AND BEST SCORE WILL BE ERASED,ОТКРЫТЫЕ УРОВНИ И РЕКОРД БУДУТ УДАЛЕНЫ,АШЫЛҒАН ДЕҢГЕЙЛЕР МЕН РЕКОРД ӨШІРІЛЕДІ
+YES,YES,ДА,ИӘ
+NO,NO,НЕТ,ЖОҚ
+PAUSED,PAUSED,ПАУЗА,ҮЗІЛІС
+RESUME,RESUME,ПРОДОЛЖИТЬ,ЖАЛҒАСТЫРУ
+RESTART,RESTART,ЗАНОВО,ҚАЙТА БАСТАУ
+MENU,MENU,МЕНЮ,МӘЗІР
+FX: ON,FX: ON,ЭФФЕКТЫ: ВКЛ,ЭФФЕКТТЕР: ҚОСУЛЫ
+FX: OFF,FX: OFF,ЭФФЕКТЫ: ВЫКЛ,ЭФФЕКТТЕР: ӨШІК
+YOU WIN!,YOU WIN!,ПОБЕДА!,ЖЕҢІС!
+THE SLIME KING IS DEFEATED,THE SLIME KING IS DEFEATED,КОРОЛЬ СЛИЗНЕЙ ПОВЕРЖЕН,ШЫРЫШ ПАТША ЖЕҢІЛДІ
+THANKS FOR PLAYING!,THANKS FOR PLAYING!,СПАСИБО ЗА ИГРУ!,ОЙНАҒАНЫҢЫЗҒА РАХМЕТ!
+THE PORTAL IS OPEN!,THE PORTAL IS OPEN!,ПОРТАЛ ОТКРЫТ!,ПОРТАЛ АШЫЛДЫ!
+COLLECT {0} CRYSTALS!,COLLECT {0} CRYSTALS!,СОБЕРИ КРИСТАЛЛЫ: {0}!,{0} КРИСТАЛЛ ЖИНА!
+TIME {0},TIME {0},ВРЕМЯ {0},УАҚЫТ {0}
+TIME'S UP!,TIME'S UP!,ВРЕМЯ ВЫШЛО!,УАҚЫТ БІТТІ!
+YOU DIED,YOU DIED,ТЫ ПОГИБ,СЕН ҚАЗА ТАПТЫҢ
++1 LIFE (AD),+1 LIFE (AD),+1 ЖИЗНЬ (РЕКЛАМА),+1 ӨМІР (ЖАРНАМА)
+RETRY,RETRY,ЕЩЁ РАЗ,ҚАЙТАЛАУ
+LANGUAGE,LANGUAGE,ЯЗЫК,ТІЛ
+PRIVACY POLICY,PRIVACY POLICY,ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ,ҚҰПИЯЛЫЛЫҚ САЯСАТЫ
+MOVE: JOYSTICK / A D,MOVE: JOYSTICK / A D,ХОДЬБА: ДЖОЙСТИК / A D,ЖҮРУ: ДЖОЙСТИК / A D
+JUMP: GREEN / SPACE,JUMP: GREEN / SPACE,ПРЫЖОК: ЗЕЛЁНАЯ / ПРОБЕЛ,СЕКІРУ: ЖАСЫЛ / ПРОБЕЛ
+PITS = RESTART,PITS = RESTART,ЯМА = ЗАНОВО,ШҰҢҚЫР = ҚАЙТА
+FIRE: RED / X,FIRE: RED / X,ОГОНЬ: КРАСНАЯ / X,АТУ: ҚЫЗЫЛ / X
+COLLECT 6 CRYSTALS,COLLECT 6 CRYSTALS,СОБЕРИ 6 КРИСТАЛЛОВ,6 КРИСТАЛЛ ЖИНА
+RED LINE = ARROW!,RED LINE = ARROW!,КРАСНАЯ ЛИНИЯ = СТРЕЛА!,ҚЫЗЫЛ СЫЗЫҚ = ЖЕБЕ!
+RIDE THE PLATFORM,RIDE THE PLATFORM,ПРОКАТИСЬ НА ПЛАТФОРМЕ,ПЛАТФОРМАҒА МІН
+WATCH THE CEILING!,WATCH THE CEILING!,СЛЕДИ ЗА ПОТОЛКОМ!,ТӨБЕГЕ ҚАРА!
+THE KING AWAITS...,THE KING AWAITS...,КОРОЛЬ ЖДЁТ...,ПАТША КҮТІП ТҰР...
+PRIVACY OPTIONS,PRIVACY OPTIONS,НАСТРОЙКИ РЕКЛАМЫ,ЖАРНАМА БАПТАУЛАРЫ
+LEVEL 3 - BONE GATE,LEVEL 3 - BONE GATE,УРОВЕНЬ 3 - КОСТЯНЫЕ ВРАТА,3-ДЕҢГЕЙ - СҮЙЕК ҚАҚПА
+LEVEL 4 - FLOODED VAULT,LEVEL 4 - FLOODED VAULT,УРОВЕНЬ 4 - ЗАТОПЛЕННОЕ ХРАНИЛИЩЕ,4-ДЕҢГЕЙ - СУ БАСҚАН ҚОЙМА
+SHIELD - JUMP OVER!,SHIELD - JUMP OVER!,ЩИТ - ПЕРЕПРЫГНИ!,ҚАЛҚАН - СЕКІРІП ӨТ!
+RIDE THE LIFT UP,RIDE THE LIFT UP,ПОДНИМИСЬ НА ЛИФТЕ,ЛИФТПЕН КӨТЕРІЛ
+HIT IT AFTER THE SWING,HIT IT AFTER THE SWING,БЕЙ ПОСЛЕ ЗАМАХА,СЕРМЕГЕННЕН КЕЙІН ҰР
+THE VAULT IS FLOODED,THE VAULT IS FLOODED,ХРАНИЛИЩЕ ЗАТОПЛЕНО,ҚОЙМАНЫ СУ БАСҚАН
+PILLARS - DO NOT FALL,PILLARS - DO NOT FALL,КОЛОННЫ - НЕ УПАДИ,БАҒАНАЛАР - ҚҰЛАП ҚАЛМА
+LIFT UP - ARCHERS ABOVE,LIFT UP - ARCHERS ABOVE,ЛИФТ ВВЕРХ - ЛУЧНИКИ НАВЕРХУ,ЛИФТ ЖОҒАРЫ - САДАҚШЫЛАР ҮСТІНДЕ
