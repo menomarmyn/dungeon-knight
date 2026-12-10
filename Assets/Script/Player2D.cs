@@ -230,6 +230,17 @@ public class Player2D : MonoBehaviour
             dashDir * stats.dashSpeed,
             0f
         );
+        // Шаг 3: защита, звук и пыль.
+        if (stats.dashInvincible && health != null)
+            health.BlockDamageFor(stats.dashTime);
+
+        GameAudio.Play(dashClip);
+
+        // Облачко у ног — тот же эффект, что при приземлении (Неделя 13, Juice).
+        Juice.Burst(
+            Juice.S.landDust,
+            new Vector3(col.bounds.center.x, col.bounds.min.y, 0f)
+        );
     }
 
     // Конец рывка: возвращаем гравитацию.

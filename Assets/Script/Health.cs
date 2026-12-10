@@ -18,6 +18,7 @@ public class Health : MonoBehaviour
     private bool dead;
     private SpriteRenderer sr;
     private Player2D player;
+    private float noDamageUntil; // Финал (Sabina): до этого времени урон не проходит (рывок).
 
     void Awake()
     {
@@ -39,7 +40,7 @@ public class Health : MonoBehaviour
 
     public void TakeDamage(int dmg, Vector2 from)
     {
-        if (invincible || dead)
+        if (invincible || dead || Time.time < noDamageUntil)
             return; // Во время защиты урон не проходит.
 
         Hp -= dmg;
@@ -67,6 +68,12 @@ public class Health : MonoBehaviour
         Hp = Mathf.Min(Hp + amount, MaxHp);
         ShowHp();
         GameAudio.Play(healClip);
+    }
+
+    // Финал (Sabina): короткая защита без мигания. Вызывает Player2D при рывке.
+    public void BlockDamageFor(float seconds)
+    {
+    noDamageUntil = Mathf.Max(noDamageUntil, Time.time + seconds);
     }
 
     // Корутина ждёт, не останавливая игру.
