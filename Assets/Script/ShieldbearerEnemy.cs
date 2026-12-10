@@ -1,20 +1,28 @@
 using UnityEngine;
 
 // SKELETON SHIELDBEARER (Финал, Tamerlan). Ходит со щитом спереди: пули в щит не ранят.
-// Конечный автомат (FSM): Patrol → (увидел игрока) → Guard → Advance → (потерял) → Patrol.
-// Замах и удар (WindUp / Swing / Recover) — следующий шаг.
-// Убить можно сзади: если игрок перепрыгнул за спину, враг разворачивается не сразу (turnTime).
+// Конечный автомат (FSM):
+// Patrol → (увидел игрока) → Guard → Advance → (близко) → WindUp → Swing → Recover → Guard / Patrol.
+// Щит поднят в Patrol / Guard / Advance. В WindUp / Swing / Recover щит опущен — окно для игрока.
+// Убить можно и сзади: если игрок перепрыгнул за спину, враг разворачивается не сразу (turnTime).
 public class ShieldbearerEnemy : Enemy
 {
-    public enum State { Patrol, Guard, Advance }
+    public enum State { Patrol, Guard, Advance, WindUp, Swing, Recover }
 
     [Header("Patrol (waypoints)")]
     public Vector2[] waypoints;            // Края платформы (задаёт LevelLoader). Пусто — ходит до стены или обрыва.
 
-    [Header("Shield")]
+    [Header("Shield & attack sounds")]
     public AudioClip shieldClip;           // «Дзынь»: пуля попала в щит.
+    public AudioClip swingClip;            // Свист удара.
 
-    // Все числа (скорости, время, дальность) — в ассете Shieldbearer.asset.
+    [Header("Sprites (Shieldbearer.png)")]
+    public Sprite[] walkFrames;            // Шаги со щитом впереди.
+    public Sprite openSprite;              // Щит опущен, дубина поднята (WindUp и Recover).
+    public Sprite swingSprite;             // Удар.
+    public float walkFrameTime = 0.25f;    // Скорость анимации шагов (это не баланс, а внешний вид).
+
+    // Все числа баланса (скорости, время, дальность, урон) — в ассете Shieldbearer.asset.
     ShieldbearerStats S => (ShieldbearerStats)stats;
 
     [Header("Debug")]
@@ -25,6 +33,7 @@ public class ShieldbearerEnemy : Enemy
     private float lastSeen = -10f;
     private float behindSince = -1f;       // Когда игрок оказался за спиной (-1 — он спереди).
     private int dir = 1;                   // 1 — смотрит вправо, -1 — влево. Щит всегда спереди.
+    private bool moved;                    // Сделал шаг в этом кадре физики — для анимации.
 
     Vector2 Facing => new Vector2(dir, 0f);
 
@@ -36,6 +45,7 @@ public class ShieldbearerEnemy : Enemy
         if (dead || PauseMenu.IsPaused)
             return;
 
+        moved = false;
         bool sees = CanSeePlayer(Facing);
         if (sees)
             lastSeen = Time.time;
@@ -66,13 +76,68 @@ public class ShieldbearerEnemy : Enemy
                     break;
                 }
                 FacePlayer();
-                // Подходит на расстояние удара и держит щит. Удар добавим в WindUp / Swing.
                 if (Mathf.Abs(Player.position.x - transform.position.x) > S.attackRange)
                     Move(dir * S.advanceSpeed);
+                else if (sees && OnScreen())
+                {
+                    // Близко и игрок спереди: опускает щит и замахивается (честное предупреждение).
+                    state = State.WindUp;
+                    timer = S.windUp;
+                    BeginWindUp();
+                }
+                break;
+
+            case State.WindUp:
+                timer -= Time.fixedDeltaTime;
+                UpdateWindUp(timer);       // Мигает красным, над головой «!».
+                if (timer <= 0f)
+                {
+                    EndWindUp();
+                    state = State.Swing;
+                    timer = S.swingTime;
+                    SwingHit();            // Урон один раз — в начале удара.
+                }
+                break;
+
+            case State.Swing:
+                timer -= Time.fixedDeltaTime;
+                if (timer <= 0f)
+                {
+                    state = State.Recover;
+                    timer = S.recoverTime;
+                }
+                break;
+
+            case State.Recover:
+                // Стоит открытым: щит опущен, можно стрелять спереди.
+                timer -= Time.fixedDeltaTime;
+                if (timer <= 0f)
+                {
+                    bool remembers = Time.time - lastSeen < S.loseSightTime;
+                    state = remembers ? State.Guard : State.Patrol;
+                    timer = remembers ? S.guardTime : 0f;
+                }
                 break;
         }
 
         sr.flipX = dir < 0; // Спрайт нарисован смотрящим вправо.
+        UpdateSprite();
+    }
+
+    // Удар перед собой: ранит игрока, если он спереди не дальше swingReach.
+    void SwingHit()
+    {
+        GameAudio.Play(swingClip, 0.9f);
+        if (Player == null)
+            return;
+        Vector2 d = PlayerCenter - (Vector2)transform.position;
+        bool inFront = d.x * dir > -0.2f && d.x * dir <= S.swingReach;
+        if (inFront && Mathf.Abs(d.y) < 1.2f)
+        {
+            Health h = Player.GetComponent<Health>();
+            if (h != null)
+                h.TakeDamage(S.swingDamage, transform.position);
+        }
     }
 
     // Пуля героя. Щит спереди: если игрок стоит перед врагом и щит поднят — урона нет.
@@ -84,7 +149,7 @@ public class ShieldbearerEnemy : Enemy
         if (ShieldUp && PlayerInFront())
         {
             GameAudio.Play(shieldClip, 0.8f);
-            Juice.Burst(Juice.S.hitSparks, transform.position + new Vector3(dir * 0.45f, 0.1f, 0f));
+            Juice.Burst(Juice.S.hitSparks, transform.position + new Vector3(dir * 0.45f, 0.3f, 0f));
             return;
         }
         base.TakeHit(dmg); // Сзади или без щита — обычный урон (HP, вспышка, смерть).
@@ -162,7 +227,28 @@ public class ShieldbearerEnemy : Enemy
             return false;
 
         rb.MovePosition(pos + new Vector2(step, 0f));
+        moved = true;
         return true;
+    }
+
+    // Кадр спрайта по состоянию: щит впереди, щит опущен или удар.
+    void UpdateSprite()
+    {
+        if (state == State.WindUp || state == State.Recover)
+        {
+            if (openSprite != null)
+                sr.sprite = openSprite;
+        }
+        else if (state == State.Swing)
+        {
+            if (swingSprite != null)
+                sr.sprite = swingSprite;
+        }
+        else if (walkFrames != null && walkFrames.Length > 0)
+        {
+            int f = moved ? (int)(Time.time / walkFrameTime) % walkFrames.Length : 0;
+            sr.sprite = walkFrames[f];
+        }
     }
 
     protected override void OnDrawGizmosSelected()
@@ -173,8 +259,13 @@ public class ShieldbearerEnemy : Enemy
             foreach (Vector2 p in waypoints)
                 Gizmos.DrawWireCube(p, Vector3.one * 0.3f);
 
-        // Синяя линия — сторона щита.
+        // Синяя линия — сторона щита, красная — дальность удара.
         Gizmos.color = Color.blue;
         Gizmos.DrawLine(transform.position, transform.position + new Vector3(dir * 0.6f, 0f, 0f));
+        if (stats is ShieldbearerStats sb)
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawLine(transform.position + Vector3.up * 0.3f, transform.position + new Vector3(dir * sb.swingReach, 0.3f, 0f));
+        }
     }
 }

@@ -5,6 +5,7 @@ using UnityEngine;
 //   #  камень        =  уступ (снизу можно запрыгнуть)   ^  шипы
 //   P  старт героя   E  портал-выход   c  кристалл   +  сердце   T  факел   k  череп
 //   s  слизень       b  летучая мышь   a  гоблин-лучник   B  босс   r  падающие камни
+//   h  щитоносец (Skeleton Shieldbearer, финал)
 //   M  платформа ↔   L  лифт ↕         1..9  табличка с текстом из signs
 [CreateAssetMenu(menuName = "Dungeon Knight/Level Data", fileName = "Level_01")]
 public class LevelData : ScriptableObject
