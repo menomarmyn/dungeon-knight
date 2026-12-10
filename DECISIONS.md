@@ -58,6 +58,8 @@ Date format: YYYY-MM-DD.
 2026-12-09  PressStart2P has no Cyrillic, so the first Kazakh build showed boxes. Added a fallback font (Pixelify Sans with Ә Ғ Қ Ң Ө Ұ Ү Һ І, plus О П Ш Щ drawn in) and checked every screen in KZ.
 2026-12-09  Russian/Kazakh labels were longer and wrapped to two lines; buttons are now one line with auto-size, and the fallback face is scaled 1.3 so the letters match PressStart2P in height.
 2026-12-09  Claude's first object pool called SetActive(false) on the prefab asset itself, which changes the asset on disk in the Editor — caught it and switched to Instantiate + SetActive(false) on the copy. Details of ads / pooling / Android are in the Release Sprint section below.
+2026-12-10  Moved the translations from a C# dictionary to Resources/strings.csv (key,en,ru,kk) so the team can edit texts in a spreadsheet without touching code; added Dias's Level 3 / 4 titles and signs.
+2026-12-10  Level select: the builder made a fixed 3 buttons, the catalog now has 5 levels. Buttons are now created from LevelCatalog when the window opens. First try showed "LEVEL 1 - THE CRYPT" on every button — the copied template kept its LocText, which rewrote the label in OnEnable. Disabled LocText on the copies, because those labels are set by code.
 
 ### Sabina Mustafina — Player + controls (dash, wall slide and wall jump, camera look-ahead)
 
