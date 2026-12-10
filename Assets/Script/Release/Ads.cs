@@ -139,14 +139,17 @@ public class Ads : MonoBehaviour
     void RequestConsent()
     {
         var request = new ConsentRequestParameters();
-        if (Debug.isDebugBuild && debugConsentAsEEA)
-        {
-            request.ConsentDebugSettings = new ConsentDebugSettings
-            {
-                DebugGeography = DebugGeography.EEA,
-                TestDeviceHashedIds = new List<string>()   // Сюда — ID своего телефона из Logcat.
-            };
-        }
+        // ВРЕМЕННО ВЫКЛЮЧЕНО: тест формы согласия «как будто игрок в ЕС». В редакторе Unity плагин
+        // рисовал вместо неё заглушку поверх меню при каждом Play. Из Казахстана форма не требуется,
+        // поэтому без этого блока её нет; чтобы снова проверить форму — раскомментировать.
+        // if (Debug.isDebugBuild && debugConsentAsEEA)
+        // {
+        //     request.ConsentDebugSettings = new ConsentDebugSettings
+        //     {
+        //         DebugGeography = DebugGeography.EEA,
+        //         TestDeviceHashedIds = new List<string>()   // Сюда — ID своего телефона из Logcat.
+        //     };
+        // }
         ConsentInformation.Update(request, updateError =>
         {
             if (updateError != null)
