@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1480843616548843848
+--- !u!1 &5185732111853520970
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,13 +8,13 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 565408062751930866}
-  - component: {fileID: 5877911450400551961}
-  - component: {fileID: 1447019785241855050}
-  - component: {fileID: 4562245691877757447}
-  - component: {fileID: 4615801326552952134}
-  - component: {fileID: 7766650843439593118}
-  - component: {fileID: 6735350017022385875}
+  - component: {fileID: 6259949095931781285}
+  - component: {fileID: 4854437047165170495}
+  - component: {fileID: 7837836377065524253}
+  - component: {fileID: 3938530175360596722}
+  - component: {fileID: 519818846034518115}
+  - component: {fileID: 8426088661326155643}
+  - component: {fileID: 3598075017404572556}
   m_Layer: 0
   m_Name: SlimeKing
   m_TagString: Enemy
@@ -22,13 +22,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &565408062751930866
+--- !u!4 &6259949095931781285
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1480843616548843848}
+  m_GameObject: {fileID: 5185732111853520970}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -37,14 +37,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &5877911450400551961
+--- !u!212 &4854437047165170495
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1480843616548843848}
+  m_GameObject: {fileID: 5185732111853520970}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -97,14 +97,14 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!95 &1447019785241855050
+--- !u!95 &7837836377065524253
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1480843616548843848}
+  m_GameObject: {fileID: 5185732111853520970}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 4fc64831f312f97449acb6c8ea9c5f98, type: 2}
@@ -119,14 +119,14 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!50 &4562245691877757447
+--- !u!50 &3938530175360596722
 Rigidbody2D:
   serializedVersion: 5
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1480843616548843848}
+  m_GameObject: {fileID: 5185732111853520970}
   m_BodyType: 1
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
@@ -146,13 +146,13 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
---- !u!70 &4615801326552952134
+--- !u!70 &519818846034518115
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1480843616548843848}
+  m_GameObject: {fileID: 5185732111853520970}
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
@@ -183,20 +183,20 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: -0.35}
   m_Size: {x: 2.6, y: 2}
   m_Direction: 1
---- !u!114 &7766650843439593118
+--- !u!114 &8426088661326155643
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1480843616548843848}
+  m_GameObject: {fileID: 5185732111853520970}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c9cd1c78bd49fa49a07c0377eff8b81, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Boss
   stats: {fileID: 11400000, guid: 5432713183a51464e96f8d9239666ef0, type: 2}
-  deathFx: {fileID: 3969818693301810927, guid: 3cfbc5a5f125d6147a3f9d2fe6f70079, type: 3}
+  deathFx: {fileID: 1425099526090839172, guid: 3cfbc5a5f125d6147a3f9d2fe6f70079, type: 3}
   hitClip: {fileID: 8300000, guid: 90a89d11122b1ba469a69a1c27651a34, type: 3}
   dieClip: {fileID: 8300000, guid: 35118bb581a3ea342ac9fd0521b27583, type: 3}
   wallMask:
@@ -206,9 +206,9 @@ MonoBehaviour:
   alertIcon: {fileID: 0}
   windUpClip: {fileID: 8300000, guid: 216e5cca07054e648820fc38a976998a, type: 3}
   windUpColor: {r: 1, g: 0.25, b: 0.25, a: 1}
-  orbPrefab: {fileID: 2679967220480575978, guid: 1764be8ecea21b84598897c26511831c, type: 3}
-  fireballPrefab: {fileID: 7897137860449925389, guid: 8928dd2a1f9797f46b2bc77c644d2304, type: 3}
-  warningPrefab: {fileID: 5820080054553444690, guid: 0ea80ae61b6848642baf1b90151492b4, type: 3}
+  orbPrefab: {fileID: 687823907382050077, guid: 1764be8ecea21b84598897c26511831c, type: 3}
+  fireballPrefab: {fileID: 2183831638487068271, guid: 8928dd2a1f9797f46b2bc77c644d2304, type: 3}
+  warningPrefab: {fileID: 6221192139910520323, guid: 0ea80ae61b6848642baf1b90151492b4, type: 3}
   shotClip: {fileID: 8300000, guid: dc359d8418bb5144fb4999bf73be7b56, type: 3}
   warningClip: {fileID: 8300000, guid: ceb5ac67d28e7d24eaebbb6418b0a06f, type: 3}
   roarClip: {fileID: 8300000, guid: 031038ab88ecdb74bb6774f909f8ec54, type: 3}
@@ -216,13 +216,13 @@ MonoBehaviour:
   arenaRight: 34
   floorY: 2
   ceilingY: 14
---- !u!114 &6735350017022385875
+--- !u!114 &3598075017404572556
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1480843616548843848}
+  m_GameObject: {fileID: 5185732111853520970}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b7697e195b1fa904d8157e0f320730dd, type: 3}

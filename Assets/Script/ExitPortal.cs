@@ -42,7 +42,7 @@ public class ExitPortal : MonoBehaviour
             GameAudio.Play(openClip);
             Juice.Burst(Juice.S.portalOpen, transform.position + Vector3.up); // Неделя 13.
             if (HUD.Instance != null)
-                HUD.Instance.ShowMessage("THE PORTAL IS OPEN!", 2f);
+                HUD.Instance.ShowMessage(Loc.T("THE PORTAL IS OPEN!"), 2f);
         }
     }
 
@@ -55,7 +55,7 @@ public class ExitPortal : MonoBehaviour
         {
             if (Time.time > nextLockedMessage && HUD.Instance != null)
             {
-                HUD.Instance.ShowMessage("COLLECT " + requiredCrystals + " CRYSTALS!", 2f);
+                HUD.Instance.ShowMessage(Loc.F("COLLECT {0} CRYSTALS!", requiredCrystals), 2f);
                 GameAudio.Play(lockedClip);
                 nextLockedMessage = Time.time + 2f;
             }

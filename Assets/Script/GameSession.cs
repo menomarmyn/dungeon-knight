@@ -34,14 +34,16 @@ public static class GameSession
     {
         SaveSystem.CompleteLevel(LevelNumber, GameScore.Score);
         LevelCatalog c = LevelCatalog.Instance;
+        string next = WinScene;
         if (c != null && LevelIndex + 1 < c.levels.Length)
         {
             LevelIndex++;
-            SceneFader.Load(GameScene);   // Очки сохраняются: следующий уровень продолжает забег.
+            next = GameScene;   // Очки сохраняются: следующий уровень продолжает забег.
         }
+        // Неделя 14–15: естественная пауза между уровнями — здесь может быть interstitial (не чаще раза в 3 мин).
+        if (Ads.Instance != null)
+            Ads.Instance.BetweenLevels(() => SceneFader.Load(next));
         else
-        {
-            SceneFader.Load(WinScene);
-        }
+            SceneFader.Load(next);
     }
 }

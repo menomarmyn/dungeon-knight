@@ -209,7 +209,7 @@ public class LevelLoader : MonoBehaviour
         if (timeLeft <= 0f)
         {
             timeUp = true;
-            hud.ShowMessage("TIME'S UP!", 2f);
+            hud.ShowMessage(Loc.T("TIME'S UP!"), 2f);
             playerHealth.GameOver();
         }
     }
@@ -306,10 +306,12 @@ public class LevelLoader : MonoBehaviour
         var tg = new GameObject("Text");
         tg.transform.SetParent(g, false);
         var t = tg.AddComponent<TextMeshPro>();
-        t.font = pal.signFont; t.text = text; t.fontSize = 3.4f; t.alignment = TextAlignmentOptions.Center;
+        t.font = pal.signFont; t.text = Loc.T(text); t.fontSize = 3.4f; t.alignment = TextAlignmentOptions.Center;
+        tg.AddComponent<LocText>().source = text;   // Неделя 14–15: таблички тоже на kk / ru / en.
         t.enableAutoSizing = true; t.fontSizeMin = 1f; t.fontSizeMax = 3.4f;
         t.color = new Color32(254, 231, 97, 255);
-        t.rectTransform.sizeDelta = new Vector2(w, 1.1f);
+        t.rectTransform.sizeDelta = new Vector2(w - 0.3f, 1.1f);
+        t.textWrappingMode = TextWrappingModes.NoWrap;
         t.sortingOrder = -3;
     }
 }

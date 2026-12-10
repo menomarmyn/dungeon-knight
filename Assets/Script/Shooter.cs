@@ -40,7 +40,7 @@ public class Shooter : MonoBehaviour
         Quaternion turn = sr.flipX ? Quaternion.Euler(0f, 0f, 180f) : Quaternion.identity;
         Vector3 muzzle = transform.position + new Vector3(sr.flipX ? -muzzleOffset.x : muzzleOffset.x, muzzleOffset.y, 0f);
 
-        Instantiate(bulletPrefab, muzzle, turn);
+        Pool.Spawn(bulletPrefab, muzzle, turn);   // Неделя 14–15: пуля из пула, а не новый объект.
         GameAudio.Play(shootClip, 0.7f);
     }
 }

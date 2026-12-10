@@ -23,7 +23,7 @@ public class VolumeSlider : MonoBehaviour
         if (valueText != null)
         {
             float db = AudioPrefs.ToDb(value);
-            valueText.text = db <= -79.5f ? "OFF" : Mathf.RoundToInt(db) + " dB";
+            valueText.text = db <= -79.5f ? Loc.T("OFF") : Mathf.RoundToInt(db) + " dB";
         }
     }
 

@@ -182,4 +182,14 @@ public class Player2D : MonoBehaviour
         if (s != null)
             s.enabled = false;
     }
+
+    // Неделя 14–15: возрождение после rewarded-рекламы — управление снова включено.
+    public void Unfreeze()
+    {
+        enabled = true;
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        Shooter s = GetComponent<Shooter>();
+        if (s != null)
+            s.enabled = true;
+    }
 }

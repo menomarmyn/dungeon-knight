@@ -25,12 +25,12 @@ public static class Juice
         Changed?.Invoke();
     }
 
-    // Короткий всплеск частиц. Префаб сам удалится (Looping off, Stop Action = Destroy).
+    // Короткий всплеск частиц. Неделя 14–15: из пула — доиграв, частицы возвращаются туда сами.
     public static void Burst(ParticleSystem prefab, Vector3 position)
     {
         if (!On || prefab == null)
             return;
-        UnityEngine.Object.Instantiate(prefab, position, Quaternion.identity);
+        Pool.Spawn(prefab.gameObject, position, Quaternion.identity);
     }
 
     // Тряска камеры: x = длительность, y = сила (в юнитах мира).

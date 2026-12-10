@@ -22,8 +22,9 @@ All canvases: Canvas Scaler *Scale With Screen Size*, 1920 × 1080, Match = 1; H
 
 ## How to open
 1. Open the folder in Unity Hub with Unity 6000.6.4f1.
-2. Menu **Midterm → Build Everything** (rebuilds scenes, prefabs, animators and the HUD).
-3. Open `Assets/Scenes/Midterm/MainMenu.unity` and press Play.
+2. Open `Assets/Scenes/Midterm/MainMenu.unity` and press Play.
+
+> Final project rule: **do not run Midterm → Build Everything.** It regenerates every prefab and scene and would wipe the team's manual changes (Shieldbearer, DASH button, translations). New assets go to `Assets/Team/<Name>/`.
 
 ## Project layout
 - `Assets/Script` — game logic (player, enemies, boss, HUD, pause, score)
@@ -92,3 +93,21 @@ No sounds from Freesound, Kenney or other websites are used.
 - **Performance:** FPS counter in the HUD (top left), `Application.targetFrameRate = 60`.
 
 Other assets and licenses: see `README.txt`. AI use: see `AI_LOG.txt`.
+
+## Languages: kk / ru / en (final project — Seilbekov Omar)
+- **All texts in one file:** `Assets/Midterm/Resources/strings.csv` with columns `key,en,ru,kk`. The key is the English text, so level titles and signs from `LevelData` work without extra keys. Opened in Excel / Google Sheets → edit → save as CSV (UTF-8).
+- **`Loc`** (`Assets/Script/Release/Loc.cs`): reads the CSV once (`Resources.Load<TextAsset>`), `Loc.T(key)` / `Loc.Get(key)` returns the text in the current language, `Loc.F(key, args)` for texts with numbers (`SCORE {0}`). Missing key or empty cell → the key itself is shown, so the game never breaks and a gap is visible at once.
+- **`LocText`** on every static TextMeshPro label: sets the text in `OnEnable` and again on `Loc.Changed`, so the whole screen switches instantly without reloading the scene. Texts built in code (score, timer, level buttons, portal messages, signs) are translated by their scripts and also listen to `Loc.Changed`.
+- **Language choice:** EN / RU / KZ buttons in Settings (main menu and pause). Saved in PlayerPrefs (`lang`), survives a restart. First launch: system language (Kazakh is detected from the culture `kk-*`, because Unity's `SystemLanguage` has no Kazakh).
+- **Level select from the catalog:** `MenuButtons` creates one button per `LevelCatalog.levels` entry when the window opens (template button + `Instantiate` into a `VerticalLayoutGroup`), with a lock for closed levels. A new level in the catalog appears in the menu by itself.
+- **Font:** Press Start 2P has no Cyrillic, so `PixelifyKZ SDF` is its fallback font: Pixelify Sans with Ә Ғ Қ Ң Ө Ұ Ү Һ І (and О П Ш Щ) drawn to match. Long ru/kk labels: one line + TMP Auto Size.
+
+### Font licenses
+| Font | Source | License |
+|---|---|---|
+| Press Start 2P (`Assets/Midterm/Fonts/PressStart2P.ttf`) | The Press Start 2P Project Authors (CodeMan38), Google Fonts | SIL Open Font License 1.1 (`PressStart2P_OFL.txt`) |
+| PixelifyKZ (`Assets/Midterm/Fonts/PixelifyKZ.ttf`) | The Pixelify Sans Project Authors (github.com/eifetx/Pixelify-Sans) — modified for this project (Kazakh letters added), renamed PixelifyKZ | SIL Open Font License 1.1 (`PixelifySans_OFL.txt`) |
+
+### Translations
+Russian and Kazakh texts: first draft with AI help, then checked by Omar Seilbekov (ru) and _(native kk speaker — name)_ (kk).
+
