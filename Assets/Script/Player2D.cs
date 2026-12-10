@@ -11,6 +11,7 @@ public class Player2D : MonoBehaviour
     public LayerMask groundMask;         // Слой Ground: тайлы, уступы, движущиеся платформы.
     public float deathY;                 // Ниже этой высоты — падение в яму (ставит LevelLoader по карте).
     public AudioClip jumpClip;
+    public AudioClip dashClip;
 
     public int Crystals { get; private set; }
 
@@ -22,15 +23,31 @@ public class Player2D : MonoBehaviour
     private PlayerInput playerInput;
     private InputAction moveAction;
     private InputAction jumpAction;
+    private InputAction dashAction;
 
     private bool onGround;
     private float lastGroundTime = -10f;
     private float lastJumpPress = -10f;
     private float knockbackUntil;
     private MovingPlatform platform;     // Платформа под ногами (если есть).
-    private float lastVelY;              // Скорость по Y в прошлом шаге физики — для пыли при приземлении.
+    private float lastVelY;             // Скорость по Y в прошлом шаге физики — для пыли при приземлении.
+    private bool isDashing;
+    private float dashEndTime;   // Когда рывок закончится.
+    private float nextDashTime;  // Раньше этого времени новый рывок нельзя (перезарядка).
+    private float dashDir;       // -1 влево, 1 вправо.
+    private float baseGravity;   // Обычная гравитация героя (3), во время рывка ставим 0.
+    private bool airDashUsed;    // В воздухе уже был рывок - ждём приземления.
+
 
     public bool FacingLeft => sr.flipX;
+    public bool IsDashing => isDashing;
+
+    public float DashReady01 => stats.dashCooldown <= 0f
+        ? 1f
+        : Mathf.Clamp01(1f - (nextDashTime - Time.time) / stats.dashCooldown);
+
+    // Скорость по Y — для камеры (шаг 6).
+    public float VelocityY => rb.linearVelocity.y;
 
     void Awake()
     {
@@ -40,6 +57,7 @@ public class Player2D : MonoBehaviour
         col = GetComponent<Collider2D>();
         health = GetComponent<Health>();
         playerInput = GetComponent<PlayerInput>();
+        baseGravity = rb.gravityScale;
     }
 
     void Start()
@@ -47,6 +65,7 @@ public class Player2D : MonoBehaviour
         // Берём действия из Actions asset, который назначен в PlayerInput.
         moveAction = playerInput.actions["Move"];
         jumpAction = playerInput.actions["Jump"];
+        dashAction = playerInput.actions["Dash"];
 
         // Привязываем к игроку все устройства, включая виртуальный геймпад экранного джойстика.
         foreach (InputDevice device in InputSystem.devices)
@@ -86,7 +105,7 @@ public class Player2D : MonoBehaviour
             lastJumpPress = Time.time;
 
         bool canJump = Time.time - lastGroundTime <= stats.coyoteTime;
-        if (Time.time - lastJumpPress <= stats.jumpBuffer && canJump)
+        if (Time.time - lastJumpPress <= stats.jumpBuffer && canJump && !isDashing)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, stats.jumpForce);
             lastJumpPress = -10f;
@@ -99,16 +118,25 @@ public class Player2D : MonoBehaviour
         if (jumpAction.WasReleasedThisFrame() && rb.linearVelocity.y > 0f)
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * stats.jumpCutMultiplier);
 
+        // Финал (Sabina): рывок по кнопке Dash (Shift или кнопка DASH на экране).
+        if (dashAction.WasPressedThisFrame())
+        TryDash();
+
         // Передаём параметры аниматору.
         anim.SetFloat("Speed", Mathf.Abs(x));
         anim.SetBool("Grounded", onGround);
         anim.SetFloat("VelY", rb.linearVelocity.y);
 
         // Поворачиваем героя по направлению движения (flipX).
-        if (x > 0.1f)
-            sr.flipX = false;
-        else if (x < -0.1f)
-            sr.flipX = true;
+        // Финал: во время рывка не поворачиваемся.
+
+        if (!isDashing)
+        {
+            if (x > 0.1f)
+                sr.flipX = false;
+            else if (x < -0.1f)
+                sr.flipX = true;
+        }
 
         // Падение в яму = смерть и перезапуск уровня.
         if (transform.position.y < deathY)
@@ -122,11 +150,30 @@ public class Player2D : MonoBehaviour
     {
         bool wasOnGround = onGround;
         CheckGround();
+        if (onGround)
+        airDashUsed = false; // Коснулся земли - рывок в воздухе снова доступен.
 
         // Неделя 13: приземлился после быстрого падения — облачко пыли у ног.
         if (!wasOnGround && onGround && lastVelY < -Juice.S.landMinFallSpeed)
             Juice.Burst(Juice.S.landDust, new Vector3(col.bounds.center.x, col.bounds.min.y, 0f));
         lastVelY = rb.linearVelocity.y;
+
+        // Финал (Sabina): во время рывка держим скорость рывка, гравитации нет.
+
+        if (isDashing)
+        {
+            if (Time.time < dashEndTime)
+            {
+                rb.linearVelocity = new Vector2(
+                    dashDir * stats.dashSpeed,
+                    0f
+                );
+
+                return;
+            }
+
+            EndDash(); // Время вышло — дальше обычное движение.
+        }
 
         if (Time.time < knockbackUntil)
             return; // Во время отбрасывания не управляем скоростью.
@@ -157,9 +204,50 @@ public class Player2D : MonoBehaviour
             lastGroundTime = Time.time;
     }
 
+    // Финал (Sabina): начинаем рывок, если он готов.
+
+    void TryDash()
+    {
+        if (isDashing || Time.time < nextDashTime)
+            return; // Уже в рывке или перезарядка.
+
+        if (!onGround && airDashUsed)
+            return; // В воздухе — только один рывок до приземления.
+
+        if (!onGround)
+            airDashUsed = true;
+
+        isDashing = true;
+
+        dashEndTime = Time.time + stats.dashTime;
+        nextDashTime = Time.time + stats.dashCooldown;
+
+        dashDir = sr.flipX ? -1f : 1f; // Рывок туда, куда смотрим.
+
+        rb.gravityScale = 0f; // Летим ровно по прямой.
+
+        rb.linearVelocity = new Vector2(
+            dashDir * stats.dashSpeed,
+            0f
+        );
+    }
+
+    // Конец рывка: возвращаем гравитацию.
+
+    void EndDash()
+    {
+        if (!isDashing)
+            return;
+
+        isDashing = false;
+        rb.gravityScale = baseGravity;
+    }
+
+
     // Отбрасывание при получении урона (вызывает Health).
     public void Knockback(Vector2 from)
-    {
+    {   
+        EndDash(); 
         float dir = transform.position.x < from.x ? -1f : 1f;
         rb.linearVelocity = new Vector2(dir * stats.knockback.x, stats.knockback.y);
         knockbackUntil = Time.time + stats.knockbackTime;
@@ -174,7 +262,8 @@ public class Player2D : MonoBehaviour
 
     // Отключаем управление (смерть, переход на другой уровень).
     public void Freeze()
-    {
+    {   
+        EndDash(); 
         enabled = false;
         rb.linearVelocity = Vector2.zero;
         rb.bodyType = RigidbodyType2D.Kinematic;
