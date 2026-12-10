@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- Draws the Google Play icon (512x512) and feature graphic (1024x500) from the game's own sprites.
+     Open with ?icon or ?banner; tools/render.sh takes the PNG with headless Edge. -->
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: P2P; src: url("../../../Assets/Midterm/Fonts/PressStart2P.ttf"); }
+  html, body { margin: 0; padding: 0; background: #1d1a2b; overflow: hidden; }
+  canvas { display: block; image-rendering: pixelated; }
+</style></head>
+<body><canvas id="c"></canvas>
+<script>
+const ART = "../../../Assets/Midterm/Art/";
+const files = {
+  icon: "UI/AppIcon.png", wall: "Background/BG_Wall.png", arches: "Background/BG_Arches.png",
+  top: "Tiles/Tile_Top_0.png", top1: "Tiles/Tile_Top_1.png", inner: "Tiles/Tile_Inner_0.png",
+  hero: "Hero/Hero_Jump.png", slime: "Enemies/Slime_Walk.png", boss: "Boss/Boss_Idle.png",
+  crystal: "Pickups/Crystal_Spin.png", torch: "Background/Torch.png", bat: "Enemies/Bat_Fly.png",
+  portal: "Level/Portal_Open.png", bullet: "FX/Bullet.png", pillar: "Background/Pillar.png",
+  banner: "Background/Banner.png"
+};
+const img = {};
+const load = Object.entries(files).map(([k, f]) => new Promise(r => {
+  const i = new Image(); i.onload = r; i.onerror = r; i.src = ART + f; img[k] = i;
+}));
+
+const mode = location.search.includes("banner") ? "banner" : "icon";
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+
+// frame f of a horizontal sprite sheet with frames fw wide, drawn s times bigger
+function frame(name, fw, f, x, y, s, flip) {
+  const i = img[name]; const fh = i.height;
+  g.save();
+  if (flip) { g.translate(x + fw * s, y); g.scale(-1, 1); x = 0; y = 0; }
+  g.drawImage(i, f * fw, 0, fw, fh, x, y, fw * s, fh * s);
+  g.restore();
+}
+function tile(name, x, y, s) { g.drawImage(img[name], x, y, img[name].width * s, img[name].height * s); }
+
+function drawIcon() {
+  cv.width = cv.height = 512;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(img.icon, 0, 0, 512, 512);
+}
+
+function drawBanner() {
+  const W = 1024, H = 500, S = 4;          // 16 px tile -> 64 px
+  cv.width = W; cv.height = H;
+  g.imageSmoothingEnabled = false;
+  // background wall + arches, darkened
+  for (let x = 0; x < W; x += 32 * S) for (let y = 0; y < H; y += 32 * S) tile("wall", x, y, S);
+  for (let x = -40; x < W; x += 64 * S) tile("arches", x, H - 64 - 96 * S + 40, S);
+  g.fillStyle = "rgba(18,14,32,0.55)"; g.fillRect(0, 0, W, H);
+  // floor
+  const floorY = H - 64;
+  for (let x = 0; x < W; x += 64) tile(x % 128 ? "top1" : "top", x, floorY, S);
+  // torches
+  frame("torch", 10, 1, 70, 150, S); frame("torch", 10, 2, 930, 150, S);
+  // portal (right), boss, slimes, bat, crystals, hero
+  frame("portal", 28, 2, 880, floorY - 36 * S, S);
+  frame("boss", 56, 0, 590, floorY - 52 * S - 6, S);
+  frame("slime", 18, 1, 470, floorY - 14 * S, S, true);
+  frame("slime", 18, 3, 790, floorY - 14 * S, S, true);
+  frame("bat", 20, 0, 400, 170, S);
+  frame("crystal", 14, 0, 300, 250, S); frame("crystal", 14, 2, 360, 300, S);
+  frame("hero", 22, 0, 120, floorY - 24 * S - 70, 6);
+  g.drawImage(img.bullet, 280, floorY - 120, img.bullet.width * S, img.bullet.height * S);
+  // vignette on the left for the title
+  const grd = g.createLinearGradient(0, 0, 0, 170);
+  grd.addColorStop(0, "rgba(10,8,20,0.85)"); grd.addColorStop(1, "rgba(10,8,20,0)");
+  g.fillStyle = grd; g.fillRect(0, 0, W, 170);
+  // title
+  g.textAlign = "center"; g.textBaseline = "top";
+  g.font = "56px P2P"; g.fillStyle = "#2b1d3a"; g.fillText("DUNGEON KNIGHT", W / 2 + 5, 37);
+  g.fillStyle = "#fee761"; g.fillText("DUNGEON KNIGHT", W / 2, 32);
+  g.font = "22px P2P"; g.fillStyle = "#7ee0ff"; g.fillText("RISE OF THE SLIME KING", W / 2, 110);
+}
+
+Promise.all(load).then(() => document.fonts.load("56px P2P")).then(() => {
+  mode === "banner" ? drawBanner() : drawIcon();
+  document.title = "done";
+});
+</script></body></html>

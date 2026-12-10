@@ -46,6 +46,12 @@ Date format: YYYY-MM-DD.
 
 ### Abris Dias — Levels + balance (Level_03, Level_04, balance table, playtest)
 
+2026-12-09  Asked Claude to draw Level_03 / Level_04. Its first version put the archer ledges at y = 5, 4 tiles above the floor. Jump height is only 15² / (2 · 9.81 · 3) ≈ 3.8 tiles, so nobody could stand there. Moved every ledge to at most 3 tiles above the floor.
+2026-12-09  Checked all crystals with a small reachability script (jump ≤ 3 up, ≤ 5 across). Tested it first on the old Level_01 / Level_02: it rejected a floating crystal in Level_01 that you take mid-jump, so I let items count up to 4 tiles above a standing spot (player height). After that both old levels pass.
+2026-12-09  The script also found a one-tile hole between the last pillar and the floor in Level_04 — the hero could fall in by accident. Closed it (pit 53–70 → 53–67).
+2026-12-09  Renamed Level_03 to Level_Boss together with its .meta file so the GUID stayed and LevelCatalog still points to the boss. New levels got new GUIDs; catalog order is now L1, L2, L3, L4, Boss.
+2026-12-09  Shieldbearer `h` is not merged yet, so the 3 shieldbearer places per level are slimes `s` for now (cells listed in Docs/Balance.md).
+
 ### Seilbekov Omar — Sound + UI + languages (kk / ru / en, language setting, level select from catalog)
 
 ### Sabina Mustafina — Player + controls (dash, wall slide and wall jump, camera look-ahead)
