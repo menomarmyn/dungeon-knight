@@ -30,4 +30,7 @@ public class LevelPalette : ScriptableObject
     [Header("Data")]
     public ItemValues items;
     public AudioClip rockWarnClip;
+
+    [Header("Final (Tamerlan)")]
+    public GameObject shieldbearer;   // Буква h на карте: Skeleton Shieldbearer (Assets/Team/Tamerlan).
 }

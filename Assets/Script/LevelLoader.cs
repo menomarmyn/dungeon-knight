@@ -97,6 +97,22 @@ public class LevelLoader : MonoBehaviour
                         s.waypoints = new[] { new Vector2(l + 0.5f, sy), new Vector2(r + 0.5f, sy) };
                         break;
                     }
+                    case 'h':
+                    {
+                        // Финал (Tamerlan): щитоносец. Маршрут — края платформы, как у слизня.
+                        if (pal.shieldbearer == null)
+                        {
+                            Debug.LogWarning("LevelPalette: shieldbearer prefab is not set, 'h' skipped");
+                            break;
+                        }
+                        int l = x, r = x;
+                        while (Free(l - 1, y) && At(l - 1, y) != '^' && !Free(l - 1, y - 1)) l--;
+                        while (Free(r + 1, y) && At(r + 1, y) != '^' && !Free(r + 1, y - 1)) r++;
+                        float hy = y + 0.44f;
+                        var sb = Instantiate(pal.shieldbearer, new Vector3(x + 0.5f, hy, 0), Quaternion.identity, actors).GetComponent<ShieldbearerEnemy>();
+                        sb.waypoints = new[] { new Vector2(l + 0.5f, hy), new Vector2(r + 0.5f, hy) };
+                        break;
+                    }
                     case 'b':
                     {
                         int l = x, r = x;
