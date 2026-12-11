@@ -106,6 +106,17 @@ public static class CameraShake
 
     public static Vector3 Offset { get; private set; }
 
+    // В редакторе выключена перезагрузка домена (Enter Play Mode Options), поэтому статические поля
+    // переживают прошлый запуск, а Time.time снова начинается с 0. Старый until оставался в будущем —
+    // и камера тряслась в начале уровня, пока время его не догоняло. Сбрасываем при каждом запуске игры.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetOnPlay()
+    {
+        until = 0f;
+        power = 0f;
+        Offset = Vector3.zero;
+    }
+
     public static void Shake(float duration, float magnitude)
     {
         until = Time.time + duration;
