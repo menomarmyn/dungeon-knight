@@ -37,7 +37,9 @@ public class Player2D : MonoBehaviour
     private float dashDir;       // -1 влево, 1 вправо.
     private float baseGravity;   // Обычная гравитация героя (3), во время рывка ставим 0.
     private bool airDashUsed;    // В воздухе уже был рывок - ждём приземления.
-
+    private int wallSide;           // -1 стена слева, 1 справа, 0 — стены нет.
+    private bool wallSliding;       // Скользим вниз по стене.
+    private float wallJumpLockUntil; // До этого времени джойстик не управляет героем.
 
     public bool FacingLeft => sr.flipX;
     public bool IsDashing => isDashing;
@@ -104,6 +106,9 @@ public class Player2D : MonoBehaviour
         if (jumpAction.WasPressedThisFrame())
             lastJumpPress = Time.time;
 
+        if (wallSliding && !isDashing && Time.time - lastJumpPress <= stats.jumpBuffer)
+        WallJump();
+
         bool canJump = Time.time - lastGroundTime <= stats.coyoteTime;
         if (Time.time - lastJumpPress <= stats.jumpBuffer && canJump && !isDashing)
         {
@@ -130,7 +135,7 @@ public class Player2D : MonoBehaviour
         // Поворачиваем героя по направлению движения (flipX).
         // Финал: во время рывка не поворачиваемся.
 
-        if (!isDashing)
+        if (!isDashing & Time.time >= wallJumpLockUntil)
         {
             if (x > 0.1f)
                 sr.flipX = false;
@@ -179,6 +184,10 @@ public class Player2D : MonoBehaviour
             return; // Во время отбрасывания не управляем скоростью.
 
         float x = moveAction.ReadValue<Vector2>().x;
+        CheckWall(x);
+        if (Time.time < wallJumpLockUntil)
+            return; // Сразу после прыжка от стены даём герою отлететь,
+                    // джойстик пока не мешает.
         Vector2 v = new Vector2(x * stats.moveSpeed, rb.linearVelocity.y);
 
         // Стоим на движущейся платформе — едем вместе с ней.
@@ -188,6 +197,9 @@ public class Player2D : MonoBehaviour
             if (platform.Velocity.y < 0f && v.y <= 0.01f)
                 v.y = platform.Velocity.y;
         }
+        // Скользим по стене — падаем не быстрее wallSlideSpeed.
+        if (wallSliding && v.y < -stats.wallSlideSpeed)
+            v.y = -stats.wallSlideSpeed;
         rb.linearVelocity = v;
     }
 
@@ -204,7 +216,72 @@ public class Player2D : MonoBehaviour
             lastGroundTime = Time.time;
     }
 
-    // Финал (Sabina): начинаем рывок, если он готов.
+    // Финал (Sabina): ищем стену сбоку тем же способом, что и землю,
+    // маленьким прямоугольником.
+
+    void CheckWall(float x)
+    {
+        wallSide = 0;
+        wallSliding = false;
+
+        if (onGround || Mathf.Abs(x) < 0.1f)
+            return; // Скользим только в воздухе и только если жмём в сторону стены.
+
+        int side = x > 0f ? 1 : -1;
+
+        Bounds b = col.bounds;
+        float edgeX = side > 0 ? b.max.x : b.min.x;
+
+        Vector2 center = new Vector2(
+            edgeX + side * stats.wallCheckDistance / 2f,
+            b.center.y
+        );
+
+        // Высота 60% героя: не задеваем пол под ногами и потолок над головой.
+        Vector2 size = new Vector2(
+            stats.wallCheckDistance,
+            b.size.y * 0.6f
+        );
+
+        Collider2D hit = Physics2D.OverlapBox(
+            center,
+            size,
+            0f,
+            groundMask
+        );
+
+        // Уступы, сквозь которые прыгаем снизу (PlatformEffector2D), — это не стена.
+        if (hit == null || hit.GetComponent<PlatformEffector2D>() != null)
+            return;
+
+        wallSide = side;
+
+        wallSliding = rb.linearVelocity.y <= 0f; // Скользим только вниз; вверх летим как обычно.
+
+        if (wallSliding)
+            airDashUsed = false; // Коснулся стены — рывок в воздухе снова есть.
+    }
+
+    // Прыжок от стены: вверх и в сторону от неё.
+
+    void WallJump()
+    {
+        rb.linearVelocity = new Vector2(
+            -wallSide * stats.wallJumpForce.x,
+            stats.wallJumpForce.y
+        );
+
+        sr.flipX = wallSide > 0; // Стена справа — смотрим влево, и наоборот.
+
+        wallJumpLockUntil = Time.time + stats.wallJumpLockTime;
+
+        lastJumpPress = -10f; // Нажатие потрачено, обычный прыжок не сработает.
+
+        wallSliding = false;
+        wallSide = 0;
+
+        GameAudio.Play(jumpClip);
+    }
 
     void TryDash()
     {
@@ -223,6 +300,9 @@ public class Player2D : MonoBehaviour
         nextDashTime = Time.time + stats.dashCooldown;
 
         dashDir = sr.flipX ? -1f : 1f; // Рывок туда, куда смотрим.
+        if (wallSliding)
+            dashDir = -wallSide; // Со стены рвёмся от неё, а не в неё.
+        wallSliding = false;
 
         rb.gravityScale = 0f; // Летим ровно по прямой.
 
