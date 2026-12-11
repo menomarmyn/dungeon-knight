@@ -39,4 +39,14 @@ public class BossStats : EnemyStats
     public float phaseTransitionTime;
     [Tooltip("Цвет босса во 2-й фазе — чтобы фазу было видно.")]
     public Color phase2Tint;
+
+    // ---------- Финал (Tamerlan): призыв слизней во 2-й фазе ----------
+    [Header("Summon slimes (phase 2)")]
+    [Tooltip("Сколько слизней призывает за один раз.")]
+    public int summonCount;
+    [Tooltip("Больше стольких живых призванных слизней на арене не бывает — иначе арена забьётся.")]
+    public int summonMaxAlive;
+    [Tooltip("За сколько секунд до появления показываем красную колонну «!» и звук.")]
+    public float summonWarnTime;
+    public float pauseAfterSummon;
 }
