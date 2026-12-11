@@ -39,3 +39,5 @@ MonoBehaviour:
   rainWarnTimePhase2: 0.8
   pauseAfterRain: 1.6
   pauseAfterRainPhase2: 0.8
+  phaseTransitionTime: 1.5
+  phase2Tint: {r: 1, g: 0.55, b: 0.55, a: 1}

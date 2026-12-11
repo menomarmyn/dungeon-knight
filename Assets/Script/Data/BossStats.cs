@@ -32,4 +32,11 @@ public class BossStats : EnemyStats
     public float rainWarnTimePhase2;
     public float pauseAfterRain;
     public float pauseAfterRainPhase2;
+
+    // ---------- Финал (Tamerlan): видимый переход во 2-ю фазу ----------
+    [Header("Phase 2 transition")]
+    [Tooltip("Сколько секунд босс рычит, мигает и неуязвим при переходе во 2-ю фазу.")]
+    public float phaseTransitionTime;
+    [Tooltip("Цвет босса во 2-й фазе — чтобы фазу было видно.")]
+    public Color phase2Tint;
 }
