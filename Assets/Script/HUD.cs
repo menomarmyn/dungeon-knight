@@ -23,6 +23,11 @@ public class HUD : MonoBehaviour
     public bool showCrystals = true; // На уровне босса счётчик не нужен.
 
     private Coroutine messageRoutine;
+    private BossStats bossStats;     // Финал: порог и цвет 2-й фазы берём из SlimeKing.asset (чисел в коде нет).
+    private bool bossPhase2Shown;
+    private bool bossBarPulse;
+    private Image bossFillImage;
+    public float bossPulseSpeed = 3f;   // Как часто мигает полоска во 2-й фазе (UI, не баланс).
 
     void Awake()
     {
@@ -86,6 +91,21 @@ public class HUD : MonoBehaviour
         crystalText.color = need > 0 && have >= need ? new Color(0.65f, 1f, 0.55f) : Color.white;
     }
 
+    // Полоска уже красная, поэтому просто покрасить её в phase2Tint почти не видно —
+    // во 2-й фазе она пульсирует между обычным цветом и затемнённым phase2Tint.
+    void LateUpdate()
+    {
+        if (!bossBarPulse || bossStats == null || bossFill == null)
+            return;
+        if (bossFillImage == null)
+            bossFillImage = bossFill.GetComponent<Image>();
+        if (bossFillImage == null)
+            return;
+        Color dark = bossStats.phase2Tint * 0.55f;
+        dark.a = 1f;
+        bossFillImage.color = Color.Lerp(Color.white, dark, Mathf.PingPong(Time.unscaledTime * bossPulseSpeed, 1f));
+    }
+
     public void ShowBoss(int hp, int maxHp)
     {
         bossGroup.SetActive(true);
@@ -93,6 +113,28 @@ public class HUD : MonoBehaviour
             crystalGroup.SetActive(false);
         // Полоска: меняем правую границу (anchorMax.x) от 0 до 1.
         bossFill.anchorMax = new Vector2((float)hp / maxHp, 1f);
+
+        // Финал (по просьбе Тамерлана, HUD — часть Омара): во 2-й фазе полоска окрашивается в тот же
+        // phase2Tint, что и сам босс, а один раз всплывает надпись. Порог — тот же phase2At из ассета.
+        if (bossStats == null)
+        {
+            var boss = FindAnyObjectByType<Boss>();
+            if (boss != null)
+                bossStats = boss.stats as BossStats;
+        }
+        if (bossStats == null)
+            return;
+        bool phase2 = hp > 0 && hp <= maxHp * bossStats.phase2At;
+        bossBarPulse = phase2;
+        if (bossFillImage == null)
+            bossFillImage = bossFill.GetComponent<Image>();
+        if (!phase2 && bossFillImage != null)
+            bossFillImage.color = Color.white;
+        if (phase2 && !bossPhase2Shown)
+        {
+            bossPhase2Shown = true;
+            ShowMessage(Loc.T("THE KING IS ENRAGED!"), 2f);
+        }
     }
 
     public void ShowMessage(string text, float seconds)

@@ -2,7 +2,17 @@
 
 A mobile 2D action platformer made in **Unity 6.6 (6000.6.4f1)**. A tiny knight with a blaster runs and jumps through a pixel dungeon, shoots slimes and bats, collects energy crystals to open portals, and defeats the Slime King.
 
-Game Development Fundamentals · weeks 9–13 project (grown from the midterm).
+Game Development Fundamentals · weeks 9–13 project (grown from the midterm), finished as the final team project of **Chivaiba Studio**.
+
+## Team (final project)
+| Who | Part | Owns |
+|---|---|---|
+| Kazhmukan Tamerlan (captain) | Enemies + AI | `ShieldbearerEnemy.cs`, `ShieldbearerStats.cs`, `Boss.cs`, `BossStats.cs`, `SlimeKing.asset`, `Assets/Team/Tamerlan/` |
+| Abris Dias | Levels + balance | `LevelLoader.cs`, `LevelPalette.cs`, `LevelData.cs`, `Level_*.asset`, `LevelCatalog.asset`, `Items.asset`, `Docs/Balance.md` |
+| Seilbekov Omar | Sound + UI + languages | `Loc.cs`, `LocText.cs`, `strings.csv`, `HUD.cs`, `MenuButtons.cs`, `PauseMenu.cs`, `ExitPortal.cs`, `VolumeSlider.cs`, `SaveData.cs`, scenes MainMenu / Game / Win, HUD prefab, `MidtermBuilder.cs`, README |
+| Sabina Mustafina | Player + controls | `Player2D.cs`, `PlayerStats.cs`, `Player.asset`, `CameraFollow2D.cs`, `GameControls.inputactions`, `Health.cs`, `Shooter.cs`, Player prefab, `Assets/Team/Sabina/` |
+
+Weeks 8–13 (3 levels, Slime / Bat / Goblin Archer, Slime King, saves, mixer, Juice) were done before the final and are not anyone's final part.
 
 ## Platform
 - iOS / Android, **landscape**
@@ -12,12 +22,13 @@ Game Development Fundamentals · weeks 9–13 project (grown from the midterm).
 | On screen | Keyboard (debug) | Action |
 |---|---|---|
 | Joystick (bottom-left) | A / D, arrows | Run |
-| Green button (bottom-right) | Space / W | Jump (hold = higher) |
+| Green button (bottom-right) | Space / W | Jump (hold = higher); against a wall — wall jump |
+| `>>` button (bottom-right) | Shift | Dash (cooldown shown on the button) |
 | Red button (bottom-right) | X / J | Fire (hold = auto-fire) |
 | II (top-right) | Esc / P | Pause: Resume · Restart · FX: ON/OFF · Menu · ⚙ (Music / SFX volume) |
 
 ## Screens
-Main Menu → Level 1 → Level 2 → Boss → Win, plus the Pause menu.
+Main Menu (level select · Settings: language, music, SFX, privacy) → Level 1 → Level 2 → Level 3 → Level 4 → Boss → Win, plus the Pause menu and the death screen (`+1 LIFE (AD)` / `RETRY`).
 All canvases: Canvas Scaler *Scale With Screen Size*, 1920 × 1080, Match = 1; HUD and buttons inside a `SafeArea` panel.
 
 ## How to open
@@ -120,3 +131,36 @@ Russian and Kazakh texts: first draft with AI help, then checked by Omar Seilbek
 |---|---|---|
 | `Assets/Team/Tamerlan/Shieldbearer.png` (4 frames, 22×22) | Original pixel art drawn for this project with AI help (Claude), game palette | Own work, no third-party material |
 | `Assets/Team/Tamerlan/shield_clang.wav`, `swing.wav` | Original, synthesized by a Python script (numpy) made for this project with AI help (Claude) | Own work, no third-party material |
+
+## Script map
+How the game is put together — who calls whom. Arrows mean "calls / reads".
+
+```
+MainMenu scene                      Game scene (one scene for every level)                 Win scene
+ MenuButtons ──► LevelCatalog        LevelLoader ──► GameSession.Current (LevelData)         MenuButtons (score, best)
+   │  level buttons from catalog       │  builds the map: letter → prefab (LevelPalette)
+   └─► GameSession.StartLevel(i)       ├─► Player2D ──► Shooter ──► Pool ──► Bullet
+                                       │     │  Health ──► DeathScreen ──► Ads (rewarded)
+                                       ├─► Enemy (base) ◄── SlimeEnemy · BatEnemy · GoblinArcher
+                                       │                     ShieldbearerEnemy · Boss
+                                       ├─► Crystal / HeartPickup (Pickup) ──► GameScore, HUD
+                                       └─► ExitPortal ──► GameSession.CompleteLevel()
+                                                            ├─► SaveSystem (save.json)
+                                                            └─► Ads.BetweenLevels ──► SceneFader ──► next level / Win
+Everywhere: Loc + LocText (texts), GameAudio / MusicManager (sound), Juice (particles, shake, hit stop), Pool (bullets, FX)
+```
+
+| Area | Scripts | What they do |
+|---|---|---|
+| Flow | `GameSession`, `SceneFader`, `LevelLoader`, `LevelCatalog`, `LevelData`, `LevelPalette` | Which level is playing, what comes next; one Game scene builds any level from its text map |
+| Player | `Player2D`, `PlayerStats`, `Health`, `Shooter`, `CameraFollow2D`, `DashButtonCooldown` | Run, jump, coyote time, dash, wall slide / jump, shooting, HP and invincibility, look-ahead camera |
+| Enemies | `Enemy` (base: HP, sight, wind-up), `SlimeEnemy`, `BatEnemy`, `GoblinArcher`, `ShieldbearerEnemy`, `Boss`, `*Stats` | Each enemy is an FSM; all numbers in ScriptableObject assets |
+| Projectiles | `Projectile` (base), `Bullet`, `EnemyProjectile`, `Pool` | Bullets, arrows, boss orbs and fireballs, taken from and returned to an object pool |
+| Level objects | `Pickup`, `Crystal`, `HeartPickup`, `ExitPortal`, `Hazard`, `Rock`, `Spikes`, `Spawner`, `MovingPlatform` | Things on the map |
+| UI | `HUD`, `MenuButtons`, `PauseMenu`, `DeathScreen`, `VolumeSlider`, `LanguageButtons`, `PrivacyButtons`, `SafeArea`, `PressFeedback` | Hearts, crystals, timer, boss bar (pulses in phase 2), menus, Settings |
+| Languages | `Loc`, `LocText`, `strings.csv` | kk / ru / en for every text |
+| Saves | `SaveSystem`, `SaveData`, `GameScore` | save.json: unlocked levels, best score, volumes |
+| Sound | `GameAudio`, `MusicManager`, `AudioPrefs` | SFX with random pitch, crossfading music, mixer volumes |
+| Juice | `Juice`, `JuiceSettings`, `HitFlash`, `HitStop`, `JuiceSwitch`, `JuiceVolume`, `FpsCounter` | Particles, screen shake, hit stop, post-processing, FPS counter |
+| Release | `Ads`, `PrivacyButtons`, `Pool`, `ReleaseTools` (editor) | AdMob / web test ads with consent, privacy policy, Android and WebGL builds |
+

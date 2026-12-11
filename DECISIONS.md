@@ -67,6 +67,7 @@ Date format: YYYY-MM-DD.
 2026-12-09  Claude's first object pool called SetActive(false) on the prefab asset itself, which changes the asset on disk in the Editor — caught it and switched to Instantiate + SetActive(false) on the copy. Details of ads / pooling / Android are in the Release Sprint section below.
 2026-12-10  Moved the translations from a C# dictionary to Resources/strings.csv (key,en,ru,kk) so the team can edit texts in a spreadsheet without touching code; added Dias's Level 3 / 4 titles and signs.
 2026-12-10  Level select: the builder made a fixed 3 buttons, the catalog now has 5 levels. Buttons are now created from LevelCatalog when the window opens. First try showed "LEVEL 1 - THE CRYPT" on every button — the copied template kept its LocText, which rewrote the label in OnEnable. Disabled LocText on the copies, because those labels are set by code.
+2026-12-11  Boss bar in phase 2 (Tamerlan's request, the HUD is mine). First idea was to tint the bar with phase2Tint from SlimeKing.asset, but the bar sprite is already red, so the tint was almost invisible. Now the bar pulses between its normal colour and a darker phase2Tint, and "THE KING IS ENRAGED!" shows once (kk / ru / en). The threshold is the same phase2At from the asset, so no new balance numbers in code.
 
 ### Sabina Mustafina — Player + controls (dash, wall slide and wall jump, camera look-ahead)
 
