@@ -209,6 +209,7 @@ MonoBehaviour:
   orbPrefab: {fileID: 687823907382050077, guid: 1764be8ecea21b84598897c26511831c, type: 3}
   fireballPrefab: {fileID: 2183831638487068271, guid: 8928dd2a1f9797f46b2bc77c644d2304, type: 3}
   warningPrefab: {fileID: 6221192139910520323, guid: 0ea80ae61b6848642baf1b90151492b4, type: 3}
+  summonPrefab: {fileID: 5286241498177032019, guid: 6aa986ec1b6e56d488b510b988e32ffb, type: 3}
   shotClip: {fileID: 8300000, guid: dc359d8418bb5144fb4999bf73be7b56, type: 3}
   warningClip: {fileID: 8300000, guid: ceb5ac67d28e7d24eaebbb6418b0a06f, type: 3}
   roarClip: {fileID: 8300000, guid: 031038ab88ecdb74bb6774f909f8ec54, type: 3}

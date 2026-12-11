@@ -233,6 +233,7 @@ MonoBehaviour:
     m_Bits: 64
   deathY: 0
   jumpClip: {fileID: 8300000, guid: a206e76ffda2c9c49955e201ae5192fa, type: 3}
+  dashClip: {fileID: 8300000, guid: 17591dcd27acc4474ba6e2203432ead4, type: 3}
 --- !u!114 &4769361280923970459
 MonoBehaviour:
   m_ObjectHideFlags: 0

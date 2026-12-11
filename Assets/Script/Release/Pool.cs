@@ -29,7 +29,13 @@ public static class Pool
                 createFunc: () => Create(prefab),
                 actionOnGet: null,                                  // Включаем сами — уже на нужном месте.
                 actionOnRelease: go => go.SetActive(false),
-                actionOnDestroy: go => Object.Destroy(go),          // Только если пул переполнен.
+                actionOnDestroy: go =>
+                {
+                    // Пул переполнен — лишний объект удаляем. При выходе из Play Mode пулы очищаются
+                    // уже в режиме редактора: там Destroy даёт ошибку, а сцену Unity и так удалит сама.
+                    if (go != null && Application.isPlaying)
+                        Object.Destroy(go);
+                },
                 collectionCheck: false, defaultCapacity: 16, maxSize: 128);
             pools[prefab] = pool;
         }

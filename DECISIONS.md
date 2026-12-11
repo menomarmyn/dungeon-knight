@@ -44,6 +44,12 @@ Date format: YYYY-MM-DD.
 
 ### Kazhmukan Tamerlan — Enemies + AI (Skeleton Shieldbearer, boss phase transition, slime summon)
 
+2026-12-09  Shieldbearer is an Enemy subclass with its own state machine (Patrol → Guard → Advance → WindUp → Swing → Recover), all numbers in Shieldbearer.asset (ShieldbearerStats : EnemyStats). The shield is up in Patrol / Guard / Advance and blocks a bullet when the player stands in front ((player.x − enemy.x) · facing > 0) — only the hero shoots, so the player's side is the bullet's side. Diagram: Docs/Tamerlan/Shieldbearer_states.png.
+2026-12-09  If he turned to the player instantly in Guard / Advance, he could never be hit from behind and the shield would make him unkillable. So turning is delayed by turnTime 0.7 s: jump over him and you have 0.7 s for back shots. Front windows are WindUp 0.6 s (red blink + "!") and Recover 1 s with the shield down; windUp = 0 would be an unfair hit with no warning.
+2026-12-10  Letter h in LevelLoader uses the same platform-edge patrol as s. The new LevelPalette field is placed after rockWarnClip, away from the lines Omar's rebuilt palette changed, so both branches merged without conflicts. The prefab is a copy of the slime: its Animator had to be removed, otherwise it kept drawing the slime over my sprite; sprite pivot moved down so the feet stand on the floor.
+2026-12-10  After Omar's prefab rebuild my prefab still pointed to the old fileID of Poof, so the death cloud silently disappeared. Found it by comparing fileIDs and fixed it in a separate commit. Also fixed red "Destroy may not be called from edit mode" errors from Pool when leaving Play Mode (destroy only while Application.isPlaying) and told Omar.
+2026-12-11  Boss: the phase-2 switch was invisible. Now at 50 % HP he stops the current attack (fire-rain "!" columns are removed), roars, shakes the screen, blinks and is invulnerable for 1.5 s, then stays red (phase2Tint). New phase-2 step SummonAttack: red columns at the arena edges for 0.9 s, then 2 slimes; summonMaxAlive = 3 so the arena never fills up; summoned slimes vanish with the boss and give no score. Diagram: Docs/Tamerlan/Boss_loop.png.
+
 ### Abris Dias — Levels + balance (Level_03, Level_04, balance table, playtest)
 
 2026-12-09  Asked Claude to draw Level_03 / Level_04. Its first version put the archer ledges at y = 5, 4 tiles above the floor. Jump height is only 15² / (2 · 9.81 · 3) ≈ 3.8 tiles, so nobody could stand there. Moved every ledge to at most 3 tiles above the floor.

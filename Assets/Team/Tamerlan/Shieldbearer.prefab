@@ -275,7 +275,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShieldbearerEnemy
   stats: {fileID: 11400000, guid: 1bf28bb91c8646cc9cfe3b389de23c6b, type: 2}
-  deathFx: {fileID: 3969818693301810927, guid: 3cfbc5a5f125d6147a3f9d2fe6f70079, type: 3}
+  deathFx: {fileID: 1425099526090839172, guid: 3cfbc5a5f125d6147a3f9d2fe6f70079, type: 3}
   hitClip: {fileID: 8300000, guid: 90a89d11122b1ba469a69a1c27651a34, type: 3}
   dieClip: {fileID: 8300000, guid: 35118bb581a3ea342ac9fd0521b27583, type: 3}
   wallMask:
