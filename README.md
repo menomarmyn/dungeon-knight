@@ -111,3 +111,12 @@ Other assets and licenses: see `README.txt`. AI use: see `AI_LOG.txt`.
 ### Translations
 Russian and Kazakh texts: first draft with AI help, then checked by Omar Seilbekov (ru) and _(native kk speaker — name)_ (kk).
 
+## Enemies + AI (final project — Kazhmukan Tamerlan)
+- **Skeleton Shieldbearer** (`Assets/Script/ShieldbearerEnemy.cs`, map letter `h`): Patrol → Guard → Advance → WindUp → Swing → Recover. Bullets into the raised shield from the front only clang; hit him from behind (he turns after 0.7 s) or during the wind-up / recover window. All numbers: `Assets/Team/Tamerlan/Shieldbearer.asset`. State diagram: `Docs/Tamerlan/Shieldbearer_states.png`.
+- **Boss** (`Assets/Script/Boss.cs`): visible phase-2 transition at 50 % HP (roar, shake, 1.5 s blink and invulnerability, red tint) and a new phase-2 attack — summon slimes after a 0.9 s warning, max 3 alive. New numbers in `SlimeKing.asset`. Loop diagram: `Docs/Tamerlan/Boss_loop.png`.
+
+### Shieldbearer assets
+| Files | Source | License |
+|---|---|---|
+| `Assets/Team/Tamerlan/Shieldbearer.png` (4 frames, 22×22) | Original pixel art drawn for this project with AI help (Claude), game palette | Own work, no third-party material |
+| `Assets/Team/Tamerlan/shield_clang.wav`, `swing.wav` | Original, synthesized by a Python script (numpy) made for this project with AI help (Claude) | Own work, no third-party material |
