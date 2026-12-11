@@ -61,7 +61,15 @@ Date format: YYYY-MM-DD.
 2026-12-10  Moved the translations from a C# dictionary to Resources/strings.csv (key,en,ru,kk) so the team can edit texts in a spreadsheet without touching code; added Dias's Level 3 / 4 titles and signs.
 2026-12-10  Level select: the builder made a fixed 3 buttons, the catalog now has 5 levels. Buttons are now created from LevelCatalog when the window opens. First try showed "LEVEL 1 - THE CRYPT" on every button — the copied template kept its LocText, which rewrote the label in OnEnable. Disabled LocText on the copies, because those labels are set by code.
 
-### Sabina Mustafina — Player + controls (dash, wall slide and wall jump, camera look-ahead)
+### Sabina Mustafina - Player + controls (dash, wall slide and wall jump, camera look-ahead)
+2026-12-10: Added dash, wall and camera configuration fields to PlayerStats.
+2026-12-10: Added the Dash action and implemented dash movement with temporary gravity cancellation.
+2026-12-10: Added invincibility, sound effects and dust particles during the dash.
+2026-12-11: Created an on-screen DASH button with a visual cooldown indicator. Replaced the original button sprite with a plain circular image and added a separate >> label and cooldown overlay to fix the UI appearance.
+2026-12-11: Implemented wall sliding and wall jumping, including wall detection and movement restrictions after a wall jump.
+2026-12-11: Improved camera look-ahead so it follows the direction the player is facing.
+2026-12-11: Adjusted dash speed from 18 to 20, dash cooldown from 0.8 to 0.9 seconds and wall slide speed from 2 to 1.7 based on gameplay testing.
+2026-12-11: Tested all implemented mechanics and UI controls on a mobile phone.
 
 ## Weeks 14–15 — Release Sprint (ads, Android build, store page, kk/ru/en)
 
