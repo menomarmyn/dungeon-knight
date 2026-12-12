@@ -70,7 +70,15 @@ Date format: YYYY-MM-DD.
 2026-12-10  Level select: the builder made a fixed 3 buttons, the catalog now has 5 levels. Buttons are now created from LevelCatalog when the window opens. First try showed "LEVEL 1 - THE CRYPT" on every button — the copied template kept its LocText, which rewrote the label in OnEnable. Disabled LocText on the copies, because those labels are set by code.
 2026-12-11  Boss bar in phase 2 (Tamerlan's request, the HUD is mine). First idea was to tint the bar with phase2Tint from SlimeKing.asset, but the bar sprite is already red, so the tint was almost invisible. Now the bar pulses between its normal colour and a darker phase2Tint, and "THE KING IS ENRAGED!" shows once (kk / ru / en). The threshold is the same phase2At from the asset, so no new balance numbers in code.
 
-### Sabina Mustafina — Player + controls (dash, wall slide and wall jump, camera look-ahead)
+### Sabina Mustafina - Player + controls (dash, wall slide and wall jump, camera look-ahead)
+2026-12-10: Added dash, wall and camera configuration fields to PlayerStats.
+2026-12-10: Added the Dash action and implemented dash movement with temporary gravity cancellation.
+2026-12-10: Added invincibility, sound effects and dust particles during the dash.
+2026-12-11: Created an on-screen DASH button with a visual cooldown indicator. Replaced the original button sprite with a plain circular image and added a separate >> label and cooldown overlay to fix the UI appearance.
+2026-12-11: Implemented wall sliding and wall jumping, including wall detection and movement restrictions after a wall jump.
+2026-12-11: Improved camera look-ahead so it follows the direction the player is facing.
+2026-12-11: Adjusted dash speed from 18 to 20, dash cooldown from 0.8 to 0.9 seconds and wall slide speed from 2 to 1.7 based on gameplay testing.
+2026-12-11: Tested all implemented mechanics and UI controls on a mobile phone.
 
 ## Weeks 14–15 — Release Sprint (ads, Android build, store page, kk/ru/en)
 
