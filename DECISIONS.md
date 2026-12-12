@@ -59,6 +59,7 @@ Date format: YYYY-MM-DD.
 2026-12-09  Renamed Level_03 to Level_Boss together with its .meta file so the GUID stayed and LevelCatalog still points to the boss. New levels got new GUIDs; catalog order is now L1, L2, L3, L4, Boss.
 2026-12-09  Shieldbearer `h` is not merged yet, so the 3 shieldbearer places per level are slimes `s` for now (cells listed in Docs/Balance.md).
 2026-12-11  After Tamerlan's `h` was merged, replaced the 6 placeholder `s` with `h` (3 in Level_03, 3 in Level_04). Checked in Unity that LevelLoader builds 3 ShieldbearerEnemy per level with a patrol route along the platform edges, and rendered every map to Docs/levels/*.png. My first check script failed on every level, even Level_01: MusicManager.Play at the end of Build has no music object outside Play mode — the maps were fine, so I switched the level music off only for the check.
+2026-12-12  Playtest: two testers (6 and 13 years old) and I played L1 to boss on three phones with screen recording. Claude read the HUD timer and the deaths frame by frame. Its first reading from frames 4 s apart put the Level_04 death on the upper walkway; closer frames showed the hero missed the platform and died on the spikes below, so the table was corrected.
 
 ### Seilbekov Omar — Sound + UI + languages (kk / ru / en, language setting, level select from catalog)
 
