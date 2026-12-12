@@ -61,34 +61,40 @@ Shieldbearer numbers are from `Assets/Team/Tamerlan/Shieldbearer.asset` (Tamerla
 
 ## 4. Playtest
 
-Both runs were played by me (Abris Dias, I made Level_03 and Level_04) on two phones, all 5 levels.
+All three runs were played by me (Abris Dias, I made Level_03 and Level_04) on three phones, all 5 levels.
 This is a test by the author, not by new players: a new player will probably be slower and die more.
 A test with 2 people who never played the game is still to do.
 
-The numbers are read from the screen recordings of both runs (L1 to the boss).
+The numbers are read from the screen recordings of all three runs (L1 to the boss).
 Time = time limit minus the HUD timer at the portal (for the boss: when he dies). After a restart
 the timer starts again, so it is the time of the winning attempt.
 
 | Run | Phone | Level | Deaths | Where died | Time (s) | Stuck where |
 |---|---|---|---|---|---|---|
-| Run 1 | Android 13 | L1 | 0 | - | 19 | - |
-| Run 1 | Android 13 | L2 | 0 | - (finished with 1 heart) | 34 | Lost 2 hearts next to the archer before the last pit |
-| Run 1 | Android 13 | L3 | 2 | 1) spikes right behind the gate; 2) Shieldbearer on top of the gate | 28 | Had 9/10 crystals, went back over the gate for the last one and died there |
-| Run 1 | Android 13 | L4 | 1 | Spikes under the moving platform after the upper walkway | 34 | End of the walkway: 1 heart left after the archer, then missed the platform |
-| Run 1 | Android 13 | Boss | 2 | 1) right corner of the arena; 2) left corner, orbs and fire rain | 15 | Phase 2: trapped in a corner both times |
-| Run 2 | Redmi Note 12 | L1 | 0 | - | 18 | - |
-| Run 2 | Redmi Note 12 | L2 | 3 | 1) and 2) bat before the first moving platform; 3) bat above the pillars | 51 | First moving platform: waits for it while the bat dives |
-| Run 2 | Redmi Note 12 | L3 | 0 | - | 23 | - |
-| Run 2 | Redmi Note 12 | L4 | 0 | - | 38 | - |
-| Run 2 | Redmi Note 12 | Boss | 0 | - (down to 1 heart) | 14 | - |
+| Run 1 | POCO X3 Pro | L1 | 0 | - | 19 | - |
+| Run 1 | POCO X3 Pro | L2 | 0 | - (finished with 1 heart) | 34 | Lost 2 hearts next to the archer before the last pit |
+| Run 1 | POCO X3 Pro | L3 | 2 | 1) spikes right behind the gate; 2) Shieldbearer on top of the gate | 28 | Had 9/10 crystals, went back over the gate for the last one and died there |
+| Run 1 | POCO X3 Pro | L4 | 1 | Spikes under the moving platform after the upper walkway | 34 | End of the walkway: 1 heart left after the archer, then missed the platform |
+| Run 1 | POCO X3 Pro | Boss | 2 | 1) right corner of the arena; 2) left corner, orbs and fire rain | 15 | Phase 2: trapped in a corner both times |
+| Run 2 | Xiaomi Redmi Note 12 | L1 | 0 | - | 18 | - |
+| Run 2 | Xiaomi Redmi Note 12 | L2 | 3 | 1) and 2) bat before the first moving platform; 3) bat above the pillars | 51 | First moving platform: waits for it while the bat dives |
+| Run 2 | Xiaomi Redmi Note 12 | L3 | 0 | - | 23 | - |
+| Run 2 | Xiaomi Redmi Note 12 | L4 | 0 | - | 38 | - |
+| Run 2 | Xiaomi Redmi Note 12 | Boss | 0 | - (down to 1 heart) | 14 | - |
+| Run 3 | Samsung S24 FE | L1 | 0 | - | 33 | - |
+| Run 3 | Samsung S24 FE | L2 | 1 | Bat above the pillars | 35 | First moving platform: lost a heart to the bat while waiting |
+| Run 3 | Samsung S24 FE | L3 | 0 | - | 28 | - |
+| Run 3 | Samsung S24 FE | L4 | 1 | Bat above the last moving platform | 48 | Had 12/13 crystals, jumped on the platform for the next one under the bat |
+| Run 3 | Samsung S24 FE | Boss | 1 | Left platform, orbs | 22 | Phase 2: orbs and fire rain together |
 
 What it shows:
 
-- 8 deaths: 3 from bats (all in L2), 2 from spikes, 2 from the boss, 1 from a Shieldbearer.
+- 11 deaths: 5 from bats (4 in L2, 1 in L4), 3 from the boss, 2 from spikes, 1 from a Shieldbearer.
+- The bat above the L2 pillars killed the hero in two different runs: it dives while you jump between the pillars.
 - No deaths in L1. It is the easiest level, but only new players can show if it works as a tutorial.
-- L2 was the hardest level in run 2 (3 deaths, 51 s), harder than L3 and L4. The bats are the reason.
+- L2 was the hardest level in run 2 (3 deaths, 51 s), harder than L3 and L4. All three deaths there were from bats.
 - The time limits never mattered for me: the longest winning attempt used 51 of 240 seconds.
-- The portal goal is reachable: enough crystals were collected on every level in both runs.
+- The portal goal is reachable: enough crystals were collected on every level in all three runs.
 
 ## 5. Changes after the playtest (was → now)
 
