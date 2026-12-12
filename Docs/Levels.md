@@ -22,7 +22,7 @@ Bats, archers, falling rocks, the first lift and moving platform.
 ![Level_03 in Unity](levels/Level_03.png)
 New: the Shieldbearer — the first guard stands on a long flat floor with the sign
 "SHIELD - JUMP OVER!" so there is room to jump over him; then a ledge staircase and a tall gate
-that can only be climbed from the lift.
+that is too high for a normal jump, so you take the lift.
 
 ```
 ########################################################################################################################################

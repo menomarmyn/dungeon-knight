@@ -31,7 +31,8 @@ Player numbers from `Player.asset`: `jumpForce` 15, gravity 9.81 × `gravityScal
 
 - jump height = 15² / (2 · 29.4) ≈ **3.8 tiles** → a ledge or step may be at most **3 tiles** above the floor you stand on;
 - time in the air ≈ 2 · 15 / 29.4 ≈ 1.0 s → jump length ≈ 7 · 1.0 ≈ **7 tiles** → pits are at most **4 tiles** wide;
-- lift `L` goes up 4 tiles (`Platform_Lift.anim`), so from the lift you reach 4 + 3.8 ≈ 7.8 tiles: the gate in Level_03 (top at 7 tiles) and the walkway in Level_04 (top at 6 tiles) are only reachable with the lift;
+- lift `L` goes up 4 tiles (`Platform_Lift.anim`), so from the lift you reach 4 + 3.8 ≈ 7.8 tiles: the gate in Level_03 (top at 7 tiles) and the walkway in Level_04 (top at 6 tiles) are too high for a normal jump, the lift is the intended way up;
+- after Sabina's wall jump (`wallJumpForce` y = 13) one wall jump gives 13² / (2 · 29.4) ≈ 2.9 tiles, so by calculation a skilled player can also climb these walls without the lift (a shortcut, not needed to finish);
 - moving platform `M` goes 5 tiles to the right (`Platform_MoveH.anim`), so a 9–11 tile spike floor can be crossed on it.
 
 Every crystal, the heart and the portal were checked with a small reachability script (walk / jump ≤ 3 up, ≤ 5 across).
@@ -54,7 +55,7 @@ Shieldbearer numbers are from `Assets/Team/Tamerlan/Shieldbearer.asset` (Tamerla
 ## 3. Difficulty curve
 
 - **L1 → L2:** 6 → 10 crystals and 30 → 24 s per crystal; first bats, three archers, falling rocks, a lift and a moving platform; 2 → 7 pits.
-- **L2 → L3:** a new enemy that cannot be killed from the front (3 shieldbearers) — the player must learn to jump over or wait for the swing; the only way onto the gate is the lift; 24 → 22 s per crystal. Fewer old enemies (2 slimes, 1 bat, 1 archer) so the new one is learned alone.
+- **L2 → L3:** a new enemy that cannot be killed from the front (3 shieldbearers) — the player must learn to jump over or wait for the swing; the gate is too high for a normal jump, so the player learns the lift; 24 → 22 s per crystal. Fewer old enemies (2 slimes, 1 bat, 1 archer) so the new one is learned alone.
 - **L3 → L4:** 10 → 13 crystals and 22 → **17.7 s per crystal** (least time of all levels); everything together: 3 shieldbearers + 3 archers + 3 bats + 2 slimes; 3 rock spawners instead of 0; 3 → 20 spike tiles (two "flooded" floors that need the moving platform) and three pillars over a pit. Two hearts, because there is much more damage.
 - **L4 → Boss:** no crystals and no timer pressure (240 s), one big enemy with phases.
 
