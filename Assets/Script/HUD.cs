@@ -23,6 +23,8 @@ public class HUD : MonoBehaviour
     public bool showCrystals = true; // На уровне босса счётчик не нужен.
 
     private Coroutine messageRoutine;
+    private string timerValue;       // Последнее значение таймера — чтобы перевести «TIME» при смене языка.
+    private bool timerHurry;
     private BossStats bossStats;     // Финал: порог и цвет 2-й фазы берём из SlimeKing.asset (чисел в коде нет).
     private bool bossPhase2Shown;
     private bool bossBarPulse;
@@ -57,6 +59,10 @@ public class HUD : MonoBehaviour
     void OnLanguage()
     {
         SetScore(GameScore.Score);
+        // Таймер обновляется раз в секунду из LevelLoader, а в паузе время стоит —
+        // без этой строки «TIME» оставался на старом языке до конца паузы.
+        if (timerValue != null)
+            SetTimer(timerValue, timerHurry);
     }
 
     public void SetScore(int score)
@@ -79,6 +85,8 @@ public class HUD : MonoBehaviour
     {
         if (timerText == null)
             return;
+        timerValue = text;
+        timerHurry = hurry;
         timerText.text = text.Length > 0 ? Loc.F("TIME {0}", text) : "";
         timerText.color = hurry ? new Color(1f, 0.45f, 0.45f) : Color.white;
     }
