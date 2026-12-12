@@ -10,13 +10,13 @@ Owner: Abris Dias. PDF version: `StorePage.pdf` (made from `src/store_page.html`
 | Tags | Platformer, Pixel art, Offline | — |
 | Content rating | Everyone (IARC questionnaire: cartoon fantasy violence, no blood) | — |
 | Price | Free | — |
-| Contains ads | No | — |
+| Contains ads | Yes — Google AdMob: banner in menus, ad between levels, optional rewarded ad (+1 life). This student build uses Google test ad units. | — |
 | In-app purchases | No | — |
 | Developer | Chivaiba Studio | — |
-| Contact email | TODO: team email | — |
-| Privacy policy | TODO: public link from Omar | — |
+| Contact email | veyron616@gmail.com | — |
+| Privacy policy | https://menomarmyn.github.io/dungeon-knight/privacy.html | — |
 | Languages | English, Русский, Қазақша | — |
-| Data safety | No data collected, no data shared. Progress and settings are saved only on the phone. | — |
+| Data safety | Advertising ID, IP address and device info are collected and shared with Google AdMob to show ads (details in the privacy policy). Game progress and settings are saved only on the phone. | — |
 
 ## Full description (see character count in the PDF; limit 4000)
 
@@ -41,7 +41,7 @@ ALSO
 • Pixel art and chiptune music.
 • Kazakh, Russian and English.
 • Music and sound volume, progress saved on your phone.
-• Works offline. No ads, no purchases, no account.
+• Plays offline. Free with ads, no purchases, no account.
 
 Made by Chivaiba Studio as a student project.
 
