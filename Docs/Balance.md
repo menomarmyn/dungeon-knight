@@ -62,7 +62,7 @@ Shieldbearer numbers are from `Assets/Team/Tamerlan/Shieldbearer.asset` (Tamerla
 ## 4. Playtest
 
 Three full runs on three phones, all 5 levels. Two testers from outside the team: Tester 1 is 6 years old,
-Tester 2 is 13 years old. The third run is mine (Abris Dias, I made Level_03 and Level_04), to compare.
+Tester 2 is 13 years old. Both played the game for the first time. The third run is mine (Abris Dias, I made Level_03 and Level_04), to compare.
 
 The numbers are read from the screen recordings of all three runs (L1 to the boss).
 Time = time limit minus the HUD timer at the portal (for the boss: when he dies). After a restart
