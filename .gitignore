@@ -83,3 +83,6 @@ keystore.properties
 # local build artefacts
 /Data/
 *.slnx
+
+# macOS Finder files
+.DS_Store
